@@ -13,8 +13,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vault">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg: #0e1015;
@@ -38,7 +36,7 @@
       radial-gradient(700px 500px at 100% 10%, rgba(242,181,68,0.05), transparent 60%),
       var(--bg);
     color:var(--text);
-    font-family:'Inter', sans-serif;
+    font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     min-height:100vh;
     display:flex; align-items:flex-start; justify-content:center;
     padding: 28px 16px 60px;
@@ -54,7 +52,7 @@
     box-shadow: 0 6px 16px rgba(94,234,212,0.25);
   }
   .brand .mark svg{ width:18px; height:18px; }
-  .brand h1{ font-family:'Space Grotesk', sans-serif; font-size:19px; font-weight:700; letter-spacing:0.2px; }
+  .brand h1{ font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size:19px; font-weight:700; letter-spacing:0.2px; }
   .brand span{ color:var(--muted); font-size:12px; display:block; margin-top:1px; }
 
   .card{
@@ -76,7 +74,7 @@
     display:flex; align-items:center;
   }
   #pwText{
-    font-family:'JetBrains Mono', monospace;
+    font-family:ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace;
     font-size:19px;
     font-weight:500;
     letter-spacing:0.5px;
@@ -116,7 +114,7 @@
   .dropdown-item{
     display:flex; align-items:center; gap:10px; width:100%;
     background:none; border:none; color:var(--text);
-    font-family:'Inter', sans-serif; font-size:13px; font-weight:500;
+    font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size:13px; font-weight:500;
     padding:10px 10px; border-radius:9px; cursor:pointer; text-align:left;
   }
   .dropdown-item:hover{ background:var(--card2); }
@@ -133,7 +131,7 @@
 
   .row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
   .row .label{ font-size:13px; color:var(--muted); font-weight:500; }
-  .row .val{ font-family:'JetBrains Mono', monospace; font-size:14px; color:var(--mint); font-weight:600; }
+  .row .val{ font-family:ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace; font-size:14px; color:var(--mint); font-weight:600; }
 
   input[type=range]{
     width:100%; height:4px; border-radius:2px; background:var(--line);
@@ -153,7 +151,7 @@
   }
   .toggle.active{ border-color: rgba(94,234,212,0.5); }
   .toggle .t-label{ font-size:12.5px; font-weight:500; }
-  .toggle .t-sample{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--muted); }
+  .toggle .t-sample{ font-family:ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace; font-size:11px; color:var(--muted); }
   .switch{
     width:34px; height:19px; border-radius:20px; background:var(--line); position:relative; flex-shrink:0; margin-left:8px;
     transition: background .2s;
@@ -180,7 +178,7 @@
   .field-input svg{ width:15px; height:15px; color:var(--muted); flex-shrink:0; }
   .field-input input{
     flex:1; background:none; border:none; outline:none; color:var(--text);
-    font-family:'Inter', sans-serif; font-size:13.5px; min-width:0;
+    font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size:13.5px; min-width:0;
   }
   .field-input input::placeholder{ color:#565c6b; }
   .field-copy{
@@ -193,7 +191,7 @@
   .generate-btn{
     width:100%; padding:15px; border:none; border-radius:14px;
     background: linear-gradient(155deg, var(--mint), #34c9b8);
-    color:#0b0d12; font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:15px;
+    color:#0b0d12; font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-weight:700; font-size:15px;
     letter-spacing:0.3px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
     box-shadow: 0 10px 24px -8px rgba(94,234,212,0.45);
     transition: transform .1s;
@@ -213,7 +211,7 @@
 
   .history{ margin-top:24px; }
   .history-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding: 0 2px; }
-  .history-head h2{ font-family:'Space Grotesk', sans-serif; font-size:13px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; }
+  .history-head h2{ font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size:13px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; }
   .clear-link{ font-size:12px; color:var(--muted); cursor:pointer; background:none; border:none; }
   .clear-link:hover{ color:var(--danger); }
 
@@ -234,7 +232,7 @@
     display:flex; align-items:center; gap:6px; margin-bottom:5px; min-width:0;
   }
   .hist-email span{
-    font-size:11.5px; color:var(--muted); font-family:'JetBrains Mono', monospace;
+    font-size:11.5px; color:var(--muted); font-family:ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace;
     min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   }
   .hist-email button{
@@ -244,7 +242,7 @@
   .hist-email button svg{ width:11px; height:11px; }
 
   .hist-pw{
-    flex:1; font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--text);
+    flex:1; font-family:ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace; font-size:13px; color:var(--text);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:0.3px;
   }
   .hist-pw.masked{ letter-spacing:2px; }
@@ -385,13 +383,13 @@
     display:flex; align-items:center; justify-content:center; margin:0 auto 14px;
   }
   .confirm-icon svg{ width:26px; height:26px; }
-  .confirm-box h3{ font-family:'Space Grotesk', sans-serif; font-size:16px; font-weight:700; margin-bottom:8px; }
+  .confirm-box h3{ font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size:16px; font-weight:700; margin-bottom:8px; }
   .confirm-box p{ font-size:13px; color:var(--muted); line-height:1.5; margin-bottom:20px; }
   .confirm-box p span{ color:var(--text); font-weight:600; }
   .confirm-actions{ display:flex; gap:10px; }
   .confirm-btn{
     flex:1; padding:11px; border-radius:11px; font-size:13.5px; font-weight:600;
-    cursor:pointer; border:1px solid var(--line); font-family:'Inter', sans-serif;
+    cursor:pointer; border:1px solid var(--line); font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }
   .confirm-btn.ghost{ background:transparent; color:var(--text); }
   .confirm-btn.ghost:hover{ border-color:#3a4152; }
@@ -428,7 +426,7 @@
   .pin-wrap{ margin-bottom:12px; text-align:left; }
   .pin-input{
     width:100%; background:#0b0d12; border:1px solid var(--line); border-radius:10px;
-    padding:11px 12px; color:var(--text); font-family:'JetBrains Mono', monospace; font-size:13.5px;
+    padding:11px 12px; color:var(--text); font-family:ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace; font-size:13.5px;
     outline:none; transition: border-color .15s;
   }
   .pin-input:focus{ border-color: rgba(94,234,212,0.6); }
@@ -701,8 +699,10 @@ const state = {
   upper: true, lower: true, numbers: true, symbols: true, noambig: false,
   current: '',
   history: [],
-  pinHash: null,
   pinSalt: null,
+  pinCheck: null,    // зашифрованная контрольная строка: по ней проверяем пароль защиты (сам хэш пароля нигде не хранится)
+  legacyHash: null,  // старый формат (SHA-256 без соли) — нужен только для миграции при первом входе
+  pinIter: 150000,   // число итераций PBKDF2 у этого хранилища
   cryptoKey: null, // in-memory only, never persisted
   autoBackup: true
 };
@@ -724,23 +724,35 @@ function buildCharset(){
   return charset;
 }
 
+// Равномерный случайный int [0, max) без смещения (rejection sampling вместо %)
 function secureRandomInt(max){
+  const lim = Math.floor(0x100000000 / max) * max;
   const arr = new Uint32Array(1);
-  crypto.getRandomValues(arr);
+  do{ crypto.getRandomValues(arr); }while(arr[0] >= lim);
   return arr[0] % max;
 }
 
 function generatePassword(){
-  const charset = buildCharset();
-  if(!charset){
+  // наборы с учётом «без похожих символов»
+  const groups = ['upper','lower','numbers','symbols']
+    .filter(k=>state[k])
+    .map(k=> state.noambig ? SETS[k].replace(AMBIGUOUS,'') : SETS[k])
+    .filter(g=>g.length);
+  if(!groups.length){
     showToast('Выбери хотя бы один тип символов');
     return null;
   }
-  let pw = '';
-  for(let i=0;i<state.length;i++){
-    pw += charset[secureRandomInt(charset.length)];
+  const charset = groups.join('');
+  const out = [];
+  // по одному символу из каждого выбранного набора — чтобы не получилось пароля без цифр при включённых цифрах
+  groups.forEach(g=>out.push(g[secureRandomInt(g.length)]));
+  while(out.length < state.length) out.push(charset[secureRandomInt(charset.length)]);
+  // перемешиваем (Fisher–Yates на безопасном рандоме), чтобы гарантированные символы не стояли в начале
+  for(let i=out.length-1;i>0;i--){
+    const j = secureRandomInt(i+1);
+    [out[i], out[j]] = [out[j], out[i]];
   }
-  return pw;
+  return out.slice(0, state.length).join('');
 }
 
 function renderPassword(pw){
@@ -758,8 +770,7 @@ function escapeHtml(s){
 }
 
 function calcStrength(){
-  let poolSize = 0;
-  ['upper','lower','numbers','symbols'].forEach(k=>{ if(state[k]) poolSize += SETS[k].length; });
+  const poolSize = buildCharset().length;   // реальный размер набора (с учётом «без похожих»)
   if(poolSize===0) return 0;
   const entropy = state.length * Math.log2(poolSize);
   return entropy;
@@ -833,13 +844,18 @@ function b64decode(str){
   return bytes;
 }
 
-// Derives an AES-GCM key from the PIN + salt via PBKDF2 (150k iterations).
-async function deriveKey(pin, saltB64){
+const NEW_ITER = 600000;         // итераций PBKDF2 для всего нового (OWASP для SHA-256)
+const LEGACY_ITER = 150000;      // так были зашифрованы старые данные и файлы
+const MIN_PIN_LEN = 6;
+const CHECK_PLAIN = 'vault-check-v1';
+
+// Derives an AES-GCM key from the PIN + salt via PBKDF2.
+async function deriveKey(pin, saltB64, iter){
   const salt = b64decode(saltB64);
   const enc = new TextEncoder().encode(pin);
   const baseKey = await crypto.subtle.importKey('raw', enc, {name:'PBKDF2'}, false, ['deriveKey']);
   return crypto.subtle.deriveKey(
-    { name:'PBKDF2', salt, iterations: 150000, hash:'SHA-256' },
+    { name:'PBKDF2', salt, iterations: iter || LEGACY_ITER, hash:'SHA-256' },
     baseKey,
     { name:'AES-GCM', length:256 },
     false,
@@ -858,6 +874,50 @@ async function aesDecrypt(key, payload){
   const ct = b64decode(payload.ct);
   const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ct);
   return new TextDecoder().decode(pt);
+}
+
+// Включена ли защита паролем
+function pinEnabled(){ return !!(state.pinCheck || state.legacyHash); }
+
+// Проверяет пароль защиты БЕЗ хранения его хэша: выводим ключ и пробуем расшифровать контрольную строку.
+// Возвращает ключ или null. Старый формат (SHA-256) сверяется один раз и тут же мигрируется.
+async function verifyPin(pin){
+  if(!state.pinSalt) return null;
+  let key;
+  try{ key = await deriveKey(pin, state.pinSalt, state.pinIter); }
+  catch(e){ return null; }
+  if(state.pinCheck){
+    try{
+      const t = await aesDecrypt(key, state.pinCheck);
+      return t === CHECK_PLAIN ? key : null;
+    }catch(e){ return null; }
+  }
+  if(state.legacyHash){
+    if(await hashPin(pin) !== state.legacyHash) return null;
+    state.pinCheck = await aesEncrypt(key, CHECK_PLAIN);
+    state.legacyHash = null;       // старый хэш больше не нужен — стираем
+    await saveSecurity();
+    return key;
+  }
+  return null;
+}
+
+// Атомарно пишет историю и настройки защиты вместе. Если что-то не записалось — откатывает оба ключа.
+function commitStorage(historyArr, sec){
+  const oldH = localStorage.getItem('vault-history');
+  const oldS = localStorage.getItem('vault-security');
+  try{
+    localStorage.setItem('vault-history', JSON.stringify(historyArr));
+    localStorage.setItem('vault-security', JSON.stringify(sec));
+    return true;
+  }catch(e){
+    console.error('commit failed, rolling back', e);
+    try{
+      if(oldH===null) localStorage.removeItem('vault-history'); else localStorage.setItem('vault-history', oldH);
+      if(oldS===null) localStorage.removeItem('vault-security'); else localStorage.setItem('vault-security', oldS);
+    }catch(_){}
+    return false;
+  }
 }
 
 // Returns the plaintext password of a history entry, decrypting it if needed.
@@ -890,21 +950,28 @@ async function loadSecurity(){
     const raw = localStorage.getItem('vault-security');
     if(raw){
       const s = JSON.parse(raw);
-      state.pinHash = s.pinHash || null;
       state.pinSalt = s.pinSalt || null;
+      state.pinCheck = s.pinCheck || null;
+      state.legacyHash = (!s.pinCheck && s.pinHash) ? s.pinHash : null;
+      state.pinIter = s.pinIter || LEGACY_ITER;
     }
-  }catch(e){ state.pinHash = null; state.pinSalt = null; }
+  }catch(e){ state.pinCheck = null; state.legacyHash = null; state.pinSalt = null; }
+}
+function securityObject(){
+  const o = { pinSalt: state.pinSalt, pinCheck: state.pinCheck, pinIter: state.pinIter };
+  if(state.legacyHash) o.pinHash = state.legacyHash;   // пока не мигрировали
+  return o;
 }
 async function saveSecurity(){
   try{
-    localStorage.setItem('vault-security', JSON.stringify({ pinHash: state.pinHash, pinSalt: state.pinSalt }));
+    localStorage.setItem('vault-security', JSON.stringify(securityObject()));
   }catch(e){ console.error('save security failed', e); }
 }
 
 document.getElementById('securityBtn').addEventListener('click', openSecurity);
 
 function openSecurity(){
-  const hasPin = !!state.pinHash;
+  const hasPin = pinEnabled();
   document.getElementById('secHasPin').style.display = hasPin ? 'block' : 'none';
   document.getElementById('secRemove').style.display = hasPin ? 'block' : 'none';
   document.getElementById('secForgot').style.display = hasPin ? 'block' : 'none';
@@ -940,14 +1007,35 @@ document.getElementById('menuBtn').addEventListener('click', (e)=>{
   e.stopPropagation();
   // Пункт «Заблокировать» виден только когда защита включена и хранилище открыто
   document.getElementById('lockNowBtn').style.display =
-    (state.pinHash && state.cryptoKey) ? 'flex' : 'none';
+    (pinEnabled() && state.cryptoKey) ? 'flex' : 'none';
   document.getElementById('dropdownMenu').classList.toggle('show');
 });
+function lockVault(silent){
+  if(!state.cryptoKey) return;
+  state.cryptoKey = null;
+  closeEdit();       // если было открыто редактирование — закрываем и чистим поле пароля
+  renderHistory();   // заново скрываем все показанные пароли
+  if(!silent) showToast('Заблокировано');
+}
 document.getElementById('lockNowBtn').addEventListener('click', ()=>{
   closeDropdown();
-  state.cryptoKey = null;
-  renderHistory(); // заново скрываем все показанные пароли
-  showToast('Заблокировано');
+  lockVault(false);
+});
+
+// Автоблокировка: 5 минут без касаний или 2 минуты, пока вкладка/приложение были свёрнуты
+const IDLE_LOCK_MS = 5*60*1000, HIDDEN_LOCK_MS = 2*60*1000;
+let lastActivity = Date.now(), hiddenAt = 0;
+['pointerdown','keydown','touchstart'].forEach(ev=>
+  document.addEventListener(ev, ()=>{ lastActivity = Date.now(); }, {capture:true, passive:true}));
+setInterval(()=>{
+  if(state.cryptoKey && Date.now() - lastActivity > IDLE_LOCK_MS) lockVault(false);
+}, 15000);
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ hiddenAt = Date.now(); }
+  else{
+    if(hiddenAt && state.cryptoKey && Date.now() - hiddenAt > HIDDEN_LOCK_MS) lockVault(false);
+    hiddenAt = 0; lastActivity = Date.now();
+  }
 });
 document.addEventListener('click', (e)=>{
   const wrap = document.getElementById('dropdownMenu');
@@ -998,88 +1086,107 @@ document.getElementById('tpOk').addEventListener('click', ()=>{
 
 function updateSecurityIcon(){
   const btn = document.getElementById('securityBtn');
-  btn.classList.toggle('protected', !!state.pinHash);
-  btn.title = state.pinHash ? 'Защита включена' : 'Защита паролей';
+  btn.classList.toggle('protected', pinEnabled());
+  btn.title = pinEnabled() ? 'Защита включена' : 'Защита паролей';
 }
 
-// Set or change the PIN. Re-encrypts the whole history with the new key.
-document.getElementById('secSave').addEventListener('click', async ()=>{
-  const hasPin = !!state.pinHash;
-  let oldKey = null;
-  if(hasPin){
-    const old = document.getElementById('secOldPin').value;
-    const oldHash = await hashPin(old || '');
-    if(oldHash !== state.pinHash){ showErr('secOldError'); return; }
-    hideErr('secOldError');
-    oldKey = state.cryptoKey || await deriveKey(old, state.pinSalt);
-  }
-  const p1 = document.getElementById('secNewPin').value;
-  const p2 = document.getElementById('secNewPin2').value;
-  if(!p1){ showToast('Введи новый пароль'); return; }
-  if(p1 !== p2){ showErr('secNewError'); return; }
-  hideErr('secNewError');
-
-  // Decrypt everything we currently have to plaintext first.
+// Расшифровывает всю историю в открытый вид. Если хоть одна запись не расшифровалась — возвращает null
+// (раньше такие записи молча выбрасывались и пропадали навсегда).
+async function decryptAll(oldKey){
   const plain = [];
+  let failed = 0;
   for(const item of state.history){
     let pw = null;
     if(item.pw !== undefined) pw = item.pw;
     else if(item.encPw && oldKey){
       try{ pw = await aesDecrypt(oldKey, item.encPw); }catch(e){ pw = null; }
     }
-    if(pw !== null){
-      plain.push({ pw, len: item.len, ts: item.ts, site: item.site, email: item.email });
-    }
+    if(pw === null){ failed++; continue; }
+    plain.push({ pw, len: item.len, ts: item.ts, site: item.site, email: item.email });
   }
+  return { plain, failed };
+}
 
-  // Fresh salt + key, re-encrypt everything with the new PIN.
-  const newSalt = b64encode(crypto.getRandomValues(new Uint8Array(16)).buffer);
-  const newKey = await deriveKey(p1, newSalt);
-  const reEncrypted = [];
-  for(const item of plain){
-    const enc = await aesEncrypt(newKey, item.pw);
-    reEncrypted.push({ encPw: enc, len: item.len, ts: item.ts, site: item.site, email: item.email });
-  }
-  state.history = reEncrypted;
-  state.pinHash = await hashPin(p1);
-  state.pinSalt = newSalt;
-  state.cryptoKey = newKey;
-  await saveSecurity();
-  saveHistory();
-  renderHistory();
-  updateSecurityIcon();
-  closeSecurity();
-  showToast('Защита включена');
+// Set or change the PIN. Re-encrypts the whole history with the new key.
+document.getElementById('secSave').addEventListener('click', async ()=>{
+  const btn = document.getElementById('secSave');
+  if(btn.disabled) return;
+  btn.disabled = true;
+  try{
+    const hadPin = pinEnabled();
+    let oldKey = null;
+    if(hadPin){
+      const old = document.getElementById('secOldPin').value;
+      oldKey = await verifyPin(old || '');
+      if(!oldKey){ showErr('secOldError'); return; }
+      hideErr('secOldError');
+    }
+    const p1 = document.getElementById('secNewPin').value;
+    const p2 = document.getElementById('secNewPin2').value;
+    if(!p1){ showToast('Введи новый пароль'); return; }
+    if(p1.length < MIN_PIN_LEN){ showToast('Пароль защиты — минимум ' + MIN_PIN_LEN + ' символов'); return; }
+    if(p1 !== p2){ showErr('secNewError'); return; }
+    hideErr('secNewError');
+
+    const { plain, failed } = await decryptAll(oldKey);
+    if(failed){
+      showToast('Не расшифровалось записей: ' + failed + '. Ничего не изменено.', 4500);
+      return;
+    }
+
+    // Fresh salt + key, re-encrypt everything with the new PIN.
+    const newSalt = b64encode(crypto.getRandomValues(new Uint8Array(16)).buffer);
+    const newKey = await deriveKey(p1, newSalt, NEW_ITER);
+    const reEncrypted = [];
+    for(const item of plain){
+      const enc = await aesEncrypt(newKey, item.pw);
+      reEncrypted.push({ encPw: enc, len: item.len, ts: item.ts, site: item.site, email: item.email });
+    }
+    const check = await aesEncrypt(newKey, CHECK_PLAIN);
+    const sec = { pinSalt: newSalt, pinCheck: check, pinIter: NEW_ITER };
+    // история и настройки защиты пишутся вместе, при сбое откатываются обе
+    if(!commitStorage(reEncrypted, sec)){
+      showToast('Не удалось сохранить — ничего не изменено', 4000);
+      return;
+    }
+    state.history = reEncrypted;
+    state.pinSalt = newSalt; state.pinCheck = check; state.pinIter = NEW_ITER; state.legacyHash = null;
+    state.cryptoKey = newKey;
+    renderHistory();
+    updateSecurityIcon();
+    closeSecurity();
+    showToast('Защита включена');
+  } finally { btn.disabled = false; }
 });
 
 // Remove the PIN: decrypt everything back to plaintext storage.
 document.getElementById('secRemove').addEventListener('click', async ()=>{
-  const old = document.getElementById('secOldPin').value;
-  const oldHash = await hashPin(old || '');
-  if(oldHash !== state.pinHash){ showErr('secOldError'); return; }
-  const oldKey = state.cryptoKey || await deriveKey(old, state.pinSalt);
+  const btn = document.getElementById('secRemove');
+  if(btn.disabled) return;
+  btn.disabled = true;
+  try{
+    const old = document.getElementById('secOldPin').value;
+    const oldKey = await verifyPin(old || '');
+    if(!oldKey){ showErr('secOldError'); return; }
+    hideErr('secOldError');
 
-  const plain = [];
-  for(const item of state.history){
-    let pw = null;
-    if(item.pw !== undefined) pw = item.pw;
-    else if(item.encPw){
-      try{ pw = await aesDecrypt(oldKey, item.encPw); }catch(e){ pw = null; }
+    const { plain, failed } = await decryptAll(oldKey);
+    if(failed){
+      showToast('Не расшифровалось записей: ' + failed + '. Ничего не изменено.', 4500);
+      return;
     }
-    if(pw !== null){
-      plain.push({ pw, len: item.len, ts: item.ts, site: item.site, email: item.email });
+    if(!commitStorage(plain, {})){
+      showToast('Не удалось сохранить — ничего не изменено', 4000);
+      return;
     }
-  }
-  state.history = plain;
-  state.pinHash = null;
-  state.pinSalt = null;
-  state.cryptoKey = null;
-  await saveSecurity();
-  saveHistory();
-  renderHistory();
-  updateSecurityIcon();
-  closeSecurity();
-  showToast('Защита отключена');
+    state.history = plain;
+    state.pinSalt = null; state.pinCheck = null; state.legacyHash = null; state.pinIter = LEGACY_ITER;
+    state.cryptoKey = null;
+    renderHistory();
+    updateSecurityIcon();
+    closeSecurity();
+    showToast('Защита отключена');
+  } finally { btn.disabled = false; }
 });
 
 // Forgot the PIN entirely — the only way out, since the data can't be decrypted without it.
@@ -1094,12 +1201,10 @@ document.getElementById('secForgot').addEventListener('click', async ()=>{
       skipCheck: true
     });
   }catch(e){ return; }
+  if(!commitStorage([], {})){ showToast('Не удалось стереть — попробуй ещё раз', 4000); return; }
   state.history = [];
-  state.pinHash = null;
-  state.pinSalt = null;
+  state.pinSalt = null; state.pinCheck = null; state.legacyHash = null; state.pinIter = LEGACY_ITER;
   state.cryptoKey = null;
-  await saveSecurity();
-  saveHistory();
   renderHistory();
   updateSecurityIcon();
   showToast('История стёрта, защита снята');
@@ -1120,18 +1225,21 @@ function downloadFile(filename, content){
 
 // ---------- Тихий автобэкап при изменении истории ----------
 let autoBackupTimer = null;
+let lastAutoBackup = 0;
+const AUTOBACKUP_MIN_GAP = 30*60*1000;   // не чаще одного файла в 30 минут, чтобы не засорять Загрузки
 function scheduleAutoBackup(){
   if(!state.autoBackup) return;
-  if(!state.pinHash) return;   // без защиты открытые файлы с паролями не создаём
+  if(!pinEnabled()) return;   // без защиты открытые файлы с паролями не создаём
   if(state.history.length===0) return;
   clearTimeout(autoBackupTimer);
-  autoBackupTimer = setTimeout(runAutoBackup, 3000);
+  const wait = Math.max(3000, lastAutoBackup + AUTOBACKUP_MIN_GAP - Date.now());
+  autoBackupTimer = setTimeout(runAutoBackup, wait);
 }
 async function runAutoBackup(){
   try{
     // Если стоит защита, но ключ ещё не разблокирован — молча пропускаем этот цикл,
     // без запроса пароля (бэкап должен быть незаметным).
-    if(!state.pinHash || !state.cryptoKey) return;
+    if(!pinEnabled() || !state.cryptoKey) return;
 
     const rows = [];
     for(const h of state.history){
@@ -1143,10 +1251,11 @@ async function runAutoBackup(){
 
     // бэкап всегда зашифрован паролем защиты (при импорте вводится он же)
     const enc = await aesEncrypt(state.cryptoKey, JSON.stringify(rows));
-    const fileContent = JSON.stringify({ vaultExport: true, encrypted: true, salt: state.pinSalt, iv: enc.iv, ct: enc.ct }, null, 2);
+    const fileContent = JSON.stringify({ vaultExport: true, encrypted: true, salt: state.pinSalt, iter: state.pinIter, iv: enc.iv, ct: enc.ct }, null, 2);
 
     const dateStr = new Date().toISOString().slice(0,10);
     downloadFile('vault-autobackup-' + dateStr + '.json', fileContent);
+    lastAutoBackup = Date.now();
   }catch(e){ console.error('auto backup failed', e); }
 }
 
@@ -1154,7 +1263,7 @@ async function runAutoBackup(){
 document.getElementById('exportBtn').addEventListener('click', async ()=>{
   closeDropdown();
   if(state.history.length===0){ showToast('История пуста'); return; }
-  if(state.pinHash){
+  if(pinEnabled()){
     const key = await ensureCryptoKey();
     if(!key){ showToast('Экспорт отменён'); return; }
   }
@@ -1163,12 +1272,18 @@ document.getElementById('exportBtn').addEventListener('click', async ()=>{
   try{
     exportPass = await promptText({
       title: 'Экспорт истории',
-      text: 'Можно задать пароль для файла — тогда он сохранится в зашифрованном виде. Оставь поле пустым для обычного экспорта.',
-      placeholder: 'Пароль для файла (необязательно)',
+      text: pinEnabled()
+        ? 'Задай пароль для файла (минимум ' + MIN_PIN_LEN + ' символов) — без него все пароли ушли бы в файл открытым текстом.'
+        : 'Задай пароль для файла — тогда он будет зашифрован. Если оставить пустым, все пароли попадут в файл ОТКРЫТЫМ ТЕКСТОМ.',
+      placeholder: pinEnabled() ? 'Пароль для файла' : 'Пароль для файла (необязательно)',
       okLabel: 'Экспортировать',
-      required: false
+      required: pinEnabled()
     });
   }catch(e){ return; }
+  if(exportPass && exportPass.length < MIN_PIN_LEN){
+    showToast('Пароль для файла — минимум ' + MIN_PIN_LEN + ' символов');
+    return;
+  }
 
   const rows = [];
   for(const h of state.history){
@@ -1181,9 +1296,9 @@ document.getElementById('exportBtn').addEventListener('click', async ()=>{
   let fileContent;
   if(exportPass){
     const salt = b64encode(crypto.getRandomValues(new Uint8Array(16)).buffer);
-    const key = await deriveKey(exportPass, salt);
+    const key = await deriveKey(exportPass, salt, NEW_ITER);
     const enc = await aesEncrypt(key, JSON.stringify(rows));
-    fileContent = JSON.stringify({ vaultExport: true, encrypted: true, salt, iv: enc.iv, ct: enc.ct }, null, 2);
+    fileContent = JSON.stringify({ vaultExport: true, encrypted: true, salt, iter: NEW_ITER, iv: enc.iv, ct: enc.ct }, null, 2);
   } else {
     fileContent = JSON.stringify({ vaultExport: true, encrypted: false, rows }, null, 2);
   }
@@ -1209,7 +1324,7 @@ document.getElementById('autoBackupToggle').addEventListener('click', (e)=>{
   updateAutoBackupUI();
   saveSettings();
   if(!state.autoBackup) showToast('Автобэкап выключен');
-  else if(state.pinHash) showToast('Автобэкап включён');
+  else if(pinEnabled()) showToast('Автобэкап включён');
   else showToast('Включён, но работает только при установленном пароле защиты', 3400);
 });
 
@@ -1242,7 +1357,7 @@ document.getElementById('importFile').addEventListener('change', async (e)=>{
       });
     }catch(err){ return; }
     try{
-      const key = await deriveKey(pass, parsed.salt);
+      const key = await deriveKey(pass, parsed.salt, parsed.iter);
       const decrypted = await aesDecrypt(key, { iv: parsed.iv, ct: parsed.ct });
       rows = JSON.parse(decrypted);
     }catch(err){ showToast('Неверный пароль или повреждённый файл'); return; }
@@ -1254,20 +1369,22 @@ document.getElementById('importFile').addEventListener('change', async (e)=>{
 
   if(!Array.isArray(rows) || rows.length===0){ showToast('В файле нет паролей'); return; }
 
-  if(state.pinHash){
+  if(pinEnabled()){
     const key = await ensureCryptoKey();
     if(!key){ showToast('Импорт отменён'); return; }
   }
 
   let imported = 0;
   for(const r of rows){
-    if(!r || !r.password) continue;
+    // пароль — только строка или число (раньше любой мусор мог сломать отрисовку при каждом запуске)
+    if(!r || (typeof r.password !== 'string' && typeof r.password !== 'number') || r.password === '') continue;
+    const pwStr = String(r.password);
     const ts = r.date ? (Date.parse(r.date) || Date.now()) : Date.now();
-    const entry = { len: String(r.password).length, ts, site: r.site || '', email: r.email || '' };
+    const entry = { len: pwStr.length, ts, site: strField(r.site), email: strField(r.email) };
     if(state.cryptoKey){
-      entry.encPw = await aesEncrypt(state.cryptoKey, r.password);
+      entry.encPw = await aesEncrypt(state.cryptoKey, pwStr);
     } else {
-      entry.pw = r.password;
+      entry.pw = pwStr;
     }
     state.history.unshift(entry);
     imported++;
@@ -1279,6 +1396,29 @@ document.getElementById('importFile').addEventListener('change', async (e)=>{
 });
 
 // ---------- Storage (localStorage — works as a standalone downloaded file) ----------
+function strField(v){
+  if(typeof v === 'string') return v.slice(0, 300);
+  if(typeof v === 'number') return String(v);
+  return '';
+}
+
+// Приводит записи к ожидаемому виду; мусор выкидывает. Заодно чинит записи, ранее сломанные кривым импортом.
+function sanitizeHistory(arr){
+  if(!Array.isArray(arr)) return [];
+  const out = [];
+  for(const it of arr){
+    if(!it || typeof it !== 'object') continue;
+    const e = { len: 0, ts: Number(it.ts) || Date.now(), site: strField(it.site), email: strField(it.email) };
+    if(typeof it.pw === 'string' || typeof it.pw === 'number'){
+      e.pw = String(it.pw); e.len = e.pw.length;
+    } else if(it.encPw && typeof it.encPw.iv === 'string' && typeof it.encPw.ct === 'string'){
+      e.encPw = { iv: it.encPw.iv, ct: it.encPw.ct }; e.len = Number(it.len) || 0;
+    } else continue;
+    out.push(e);
+  }
+  return out;
+}
+
 async function loadState(){
   try{
     const raw = localStorage.getItem('vault-settings');
@@ -1289,13 +1429,23 @@ async function loadState(){
         delete s.lastEmail;
         localStorage.setItem('vault-settings', JSON.stringify(s));
       }
-      Object.assign(state, s);
+      // берём только известные поля — из localStorage нельзя подменить остальное состояние
+      const len = parseInt(s.length, 10);
+      if(len >= 4 && len <= 64) state.length = len;
+      ['upper','lower','numbers','symbols','noambig','autoBackup'].forEach(k=>{
+        if(typeof s[k] === 'boolean') state[k] = s[k];
+      });
     }
   }catch(e){ /* no saved settings yet */ }
-  try{
-    const raw = localStorage.getItem('vault-history');
-    if(raw) state.history = JSON.parse(raw);
-  }catch(e){ state.history = []; }
+  const rawH = localStorage.getItem('vault-history');
+  if(rawH){
+    try{ state.history = sanitizeHistory(JSON.parse(rawH)); }
+    catch(e){
+      // файл истории повреждён: не затираем молча, сохраняем копию
+      try{ localStorage.setItem('vault-history-corrupt', rawH); }catch(_){}
+      state.history = [];
+    }
+  }
 }
 
 async function saveSettings(){
@@ -1324,7 +1474,7 @@ async function addToHistory(pw){
   const site = document.getElementById('siteInput').value.trim();
   const email = document.getElementById('emailInput').value.trim();
   const entry = { len: pw.length, ts: Date.now(), site, email };
-  if(state.pinHash){
+  if(pinEnabled()){
     const key = await ensureCryptoKey();
     if(!key) return false;
     entry.encPw = await aesEncrypt(key, pw);
@@ -1361,13 +1511,12 @@ function renderHistory(){
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           </button>
         </div>` : '';
-    const pwAttr = item.pw !== undefined ? ` data-pw="${escapeAttr(item.pw)}"` : '';
     return `
       <div class="hist-item" data-idx="${idx}">
         <div class="hist-body">
           ${siteLine}
           ${emailLine}
-          <div class="hist-pw masked" data-idx="${idx}" data-len="${item.len}"${pwAttr}>${'•'.repeat(Math.min(item.len,20))}</div>
+          <div class="hist-pw masked" data-idx="${idx}" data-len="${item.len}">${'•'.repeat(Math.min(item.len,20))}</div>
           <div class="hist-meta">${item.len} симв. · ${timeStr}</div>
         </div>
         <div class="hist-actions">
@@ -1391,8 +1540,6 @@ function renderHistory(){
       </div>`;
   }).join('');
 }
-
-function escapeAttr(s){ return s.replace(/"/g,'&quot;'); }
 
 document.getElementById('historyList').addEventListener('click', (e)=>{
   const btn = e.target.closest('button');
@@ -1625,7 +1772,7 @@ let editingIdx = null;
 async function editEntry(idx){
   const item = state.history[idx];
   if(!item) return;
-  if(state.pinHash){
+  if(pinEnabled()){
     try{
       await requestPin({
         title: 'Редактировать запись?',
@@ -1690,7 +1837,7 @@ document.getElementById('editSave').addEventListener('click', async ()=>{
   }catch(e){ return; }   // отмена — остаёмся в окне редактирования
 
   const updated = { len: pw.length, ts: item.ts, site, email };
-  if(state.pinHash){
+  if(pinEnabled()){
     const key = state.cryptoKey || await ensureCryptoKey();
     if(!key){ showToast('Отменено — запись не изменена'); return; }
     updated.encPw = await aesEncrypt(key, pw);
@@ -1717,7 +1864,7 @@ async function revealEntry(idx){
     hidePw(el);
     return;
   }
-  if(state.pinHash){
+  if(pinEnabled()){
     try{
       await requestPin({
         title: 'Показать пароль?',
@@ -1733,7 +1880,7 @@ async function revealEntry(idx){
 }
 
 async function copyEntry(idx){
-  if(state.pinHash){
+  if(pinEnabled()){
     try{
       await requestPin({
         title: 'Скопировать пароль?',
@@ -1786,7 +1933,7 @@ function setConfirmTone(tone){
 function requestPin({title, text, okLabel, tone, skipCheck, always, warn}){
   // Хранилище уже разблокировано в этой сессии — пароль повторно не спрашиваем
   // (кроме опасных действий, где передан always: true).
-  if(state.pinHash && state.cryptoKey && !skipCheck && !always){
+  if(pinEnabled() && state.cryptoKey && !skipCheck && !always){
     return Promise.resolve('');
   }
   return new Promise((resolve, reject)=>{
@@ -1806,9 +1953,9 @@ function requestPin({title, text, okLabel, tone, skipCheck, always, warn}){
     input.value = '';
     hideErr('confirmPinError');
     input.classList.remove('error');
-    wrap.style.display = (state.pinHash && !skipCheck) ? 'block' : 'none';
+    wrap.style.display = (pinEnabled() && !skipCheck) ? 'block' : 'none';
     document.getElementById('confirmOverlay').classList.add('show');
-    if(state.pinHash && !skipCheck){
+    if(pinEnabled() && !skipCheck){
       setTimeout(()=>{ input.focus(); }, 60);
     }
   });
@@ -1831,20 +1978,22 @@ document.getElementById('confirmOverlay').addEventListener('click', (e)=>{
   if(e.target.id==='confirmOverlay'){ closeConfirm(); rejectPinGate(); }
 });
 document.getElementById('confirmOk').addEventListener('click', async ()=>{
+  const okBtn = document.getElementById('confirmOk');
+  if(okBtn.disabled) return;
   const input = document.getElementById('confirmPinInput');
   const entered = input.value || '';
-  if(state.pinHash && !skipPinCheck){
-    const enteredHash = await hashPin(entered);
-    if(enteredHash !== state.pinHash){
+  if(pinEnabled() && !skipPinCheck){
+    okBtn.disabled = true;           // проверка пароля занимает доли секунды — не даём нажать дважды
+    let key = null;
+    try{ key = await verifyPin(entered); }
+    finally{ okBtn.disabled = false; }
+    if(!key){
       showErr('confirmPinError');
       input.classList.add('error');
       return;
     }
     hideErr('confirmPinError');
-    if(!state.cryptoKey){
-      try{ state.cryptoKey = await deriveKey(entered, state.pinSalt); }
-      catch(e){ console.error('key derive failed', e); }
-    }
+    if(!state.cryptoKey) state.cryptoKey = key;
   }
   closeConfirm();
   if(pinGateResolve){
