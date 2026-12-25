@@ -423,4 +423,4 @@ addEventListener('pagehide',save);
 (function loop(ts=0){requestAnimationFrame(loop);const dt=Math.min(50,ts-lf);lf=ts;if(tab!=='map')return stop();
  const fling=!P.size&&Math.hypot(vx,vy)>.0004;if(fling){cam.x+=vx*dt;cam.y+=vy*dt;clamp();const k=Math.exp(-dt/300);vx*=k;vy*=k}
  if(!fling&&!P.size&&ts-ld<50)return;ld=ts;if(cv.clientWidth!==W||cv.clientHeight!==H)size();draw()})();
-</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script></body></html>
+</script><script>let VER=null;const chk=()=>fetch('index.html',{cache:'no-cache'}).then(r=>r.ok?r.text():null).then(t=>{if(!t)return;if(VER===null)VER=t;else if(t!==VER){save();location.reload()}}).catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script></body></html>
