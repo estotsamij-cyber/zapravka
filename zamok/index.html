@@ -166,7 +166,7 @@ function scoutTick(t){if(!G.scouts)G.scouts=[];if(!G.intel)G.intel={};let change
    c.st='back';c.t0=t;c.t1=t+c.tr}
   else{c.done=true;changed=true}}
  G.scouts=G.scouts.filter(c=>!c.done);if(changed)reopen()}
-function reopen(){if(!sel||$('sheet').style.display==='none')return;const v=UT.map(u=>($('n_'+u)||{}).value);openSheet(sel);UT.forEach((u,j)=>{const e=$('n_'+u);if(e&&v[j])e.value=v[j]});capInfo()}
+function reopen(){if(!sel||$('sheet').style.display==='none')return;const v=UT.map(u=>($('n_'+u)||{}).value);const bm=($('bestmsg')||{}).textContent;openSheet(sel);if(bm&&$('bestmsg'))$('bestmsg').textContent=bm;UT.forEach((u,j)=>{const e=$('n_'+u);if(e&&v[j])e.value=v[j]});capInfo()}
 
 /* marches */
 const LOAD={inf:5,arc:3,cav:12};
@@ -329,8 +329,26 @@ function openSheet(o){sel=o;const sh=$('sheet');sh.style.display='block';let h,f
  if(o.t==='m'){const tot=Math.round(300+o.l*o.l*180);h+=`<br><small>Добыча ≈</small><br>${RN.map(x=>`<span class="chip">${RI[x]} ${fmt(tot*(x===MON[o.k].fav?.55:.15)*(1+.08*tl('loot')))}</span>`).join('')}`;if(o.l>=12)h+=`<br><small>⚡ 1м или 5м: шанс 35% · 🎁 2ч: шанс ${10+tl('luck')}%</small>`}
  h+=`<br><small>Дорога ${ft(travel(o))}</small>`;
  if(!(o.t==='c'&&G.castle>now())){h+=UT.map(u=>`<div class="r" style="margin-top:6px"><span>${UI[u]} ${UN[u]} (${fmt(G.army[u])})</span><span style="white-space:nowrap"><input inputmode="numeric" id="n_${u}" value="" placeholder="0"> <button data-a="max" data-k="${u}">Макс</button></span></div>`).join('')}
+ if(!(o.t==='c'&&G.castle>now())&&(o.t!=='r'||diggers(o.id).length))h+=`<button data-a="best" style="margin-top:9px;width:100%">🧮 Оптимальный отряд</button><div id="bestmsg" style="margin-top:6px;color:#ffe08a"></div>`;
  h+=`<div id="cap" style="margin-top:8px"></div>`;
  h+=`<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button><button data-a="send" ${G.m.length>=maxM()||busy||(o.t==='c'&&G.castle>now())?'disabled':''}>${busy?'Уже в пути':G.m.length>=maxM()?'Все марши заняты':'Отправить'}</button></div>`;sh.innerHTML=h;capInfo()}
+/* калькулятор: прогоняет бой тем же движком для разных составов и берёт самый дешёвый по потерям */
+function foeSim(o){
+ if(o.t==='m'||o.t==='c'){const foe=o.t==='c'?castleArmy:monArmy(o.k,o.l),lv=o.t==='c'?{inf:30,arc:30,cav:30}:monLv(o.k,o.l);return a=>{const x=fight(a,foe,lv);return{win:x.win,lost:x.lost}}}
+ let list;if(o.t==='b'){const r=intel('c'+o.i);if(!r||r.pow===undefined)return 'Сначала разведай замок';list=[[r.army,bStats(G.bots[o.i])]]}
+ else{const d=diggers(o.id);if(!d.length)return null;const r=intel('m'+o.id);if(!r||!d.every(x=>r.who&&r.who[x.i]))return 'Сначала разведай шахту';list=d.map(x=>[r.who[x.i].a,bStats(x.b)])}
+ return a=>{let cur={...a},win=true;for(const[foe,st]of list){const c=clash(cur,foe,myStats(),st);cur=healed(cur,c.a,tl('heal'));if(!c.win){win=false;break}}return{win,lost:Math.round(sumA(a)-sumA(cur))}}}
+function bestArmy(o){const sim=foeSim(o);if(typeof sim!=='function')return sim;const have={};UT.forEach(u=>have[u]=Math.floor(G.army[u]));const S=Math.min(marchCap(),sumA(have));if(S<1)return 'Некого отправлять';
+ const make=(f,n)=>{const a={};UT.forEach((u,i)=>a[u]=Math.min(have[u],Math.floor(f[i]*n)));return a};let best=null;
+ for(let i=0;i<=20;i++)for(let j=0;j<=20-i;j++){const f=[i/20,j/20,(20-i-j)/20];
+  /* если какого-то рода не хватает, добиваем марш остальными */
+  const a=make(f,S);let room=S-sumA(a);UT.forEach((u,k)=>{if(room>0&&f[k]>0){const add=Math.min(room,have[u]-a[u]);a[u]+=add;room-=add}});
+  if(sumA(a)<1)continue;const x=sim(a);if(x.win&&(!best||x.lost<best.lost||x.lost===best.lost&&sumA(a)<sumA(best.a)))best={a,lost:x.lost}}
+ if(!best)return 'Не вытянуть: даже лучший марш проиграет';
+ /* лишних не гоняем: урезаем, пока потери почти не растут */
+ const n=sumA(best.a),f=UT.map(u=>best.a[u]/n),lim=best.lost*1.1+2;let lo=0,hi=n,res=best;
+ while(hi-lo>10){const mid=Math.floor((lo+hi)/2),a=make(f,mid),x=sumA(a)>0&&sim(a);if(x&&x.win&&x.lost<=lim){hi=mid;res={a,lost:x.lost}}else lo=mid}
+ return res}
 function capInfo(){const c=$('cap');if(!c||!sel)return;const a={};UT.forEach(u=>a[u]=Math.max(0,Math.min(G.army[u],parseInt(($('n_'+u)||{}).value)||0)));const n=a.inf+a.arc+a.cav;let t=`🚩 В марше ${Math.floor(n)} / ${marchCap()} · 💪 ${fmt(myPow(a))}`;if(sel.t==='r'){const take=Math.min(sel.a,loadCap(a));t+=` · 🎒 ${fmt(take)} за ${ft(take/(22*(1+.15*tl('gather'))))}`}c.textContent=t;c.style.color=n>marchCap()?'#ff9d8a':''}
 document.addEventListener('input',capInfo);
 function statsHTML(){return `<div class="stats"><b></b><b>⚔️ Атака</b><b>🛡️ Защита</b><b>❤️ Здоровье</b>${UT.map(u=>{const x=stat(u);return `<span>${UI[u]} ${UN[u]}</span><span>${+x.a.toFixed(1)}</span><span>${+x.d.toFixed(1)}</span><span>${Math.round(x.h)}</span>`}).join('')}<small>💪 Сила всей армии дома: <b>${fmt(myPow(G.army))}</b></small><small>Каждый лвл бараков, стрельбища и конюшни: +3% к атаке, защите и грузу своего войска.<br>🗡️ живучий танк, дешёвый. 🏹 бьют больнее всех, но хилые. 🐎 крепкие во всём, но дорогие.<br>Сильны: 🏹 против 🐎, 🐎 против 🗡️, 🗡️ против 🏹 (урон ×1,6). Растят в «Наука → Войска».</small></div>`}
@@ -346,6 +364,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  if(a==='train'&&!G.q['train_'+k]){const n=+el.dataset.n,c=mul(UCOST[k],n);if(can(c)){pay(c);const s=n*[.3,.45,.7][tier(k)]/(1+.1*tl('train'));G.q['train_'+k]={k,n,dur:s,end:now()+s*1000}}}
  if(a==='speed'){const q=G.q[el.dataset.q],s=+el.dataset.s;if(q&&G.sp[s]){G.sp[s]--;q.end-=s*1000}}
  if(a==='max'){$('n_'+k).value=Math.max(0,Math.floor(Math.min(G.army[k],marchCap()-UT.filter(u=>u!==k).reduce((s,u)=>s+(parseInt($('n_'+u).value)||0),0))));capInfo()}
+ if(a==='best'){const x=bestArmy(sel),m=$('bestmsg');if(!x||typeof x==='string'){m.textContent=x||'Тут драться не с кем'}else{UT.forEach(u=>{const e=$('n_'+u);if(e)e.value=x.a[u]||''});m.textContent=`Победа, потери ≈ ${fmt(x.lost)} из ${fmt(sumA(x.a))}`;capInfo()}}
  if(a==='recall'){const m=G.m.find(m=>m.target===+k);if(m)recall(m);$('sheet').style.display='none'}
  if(a==='scout'){sendScout(k);reopen()}
  if(a==='exp')saveBox(false);
