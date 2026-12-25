@@ -82,7 +82,7 @@ const botPos=i=>({x:BOTS[i][1],y:BOTS[i][2]});
 
 /* world */
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function freeSpot(){for(let i=0;i<1500;i++){const x=ri(1,N-2),y=ri(1,N-2);if((T[y][x]==='g'||T[y][x]==='t')&&dist({x,y},{x:CEN,y:CEN})>2.5&&dist({x,y},CITY)>1.5&&BOTS.every((b,i)=>dist({x,y},botPos(i))>1.8)&&!G.obj.some(o=>Math.abs(o.x-x)<2&&Math.abs(o.y-y)<2))return{x,y}}return null}
+function freeSpot(rad){for(let i=0;i<1500;i++){const x=ri(1,N-2),y=ri(1,N-2);if((T[y][x]==='g'||T[y][x]==='t')&&(!rad||dist({x,y},CITY)<=rad)&&dist({x,y},{x:CEN,y:CEN})>2.5&&dist({x,y},CITY)>1.5&&BOTS.every((b,i)=>dist({x,y},botPos(i))>1.8)&&!G.obj.some(o=>Math.abs(o.x-x)<2&&Math.abs(o.y-y)<2))return{x,y}}return null}
 function spawnMon(near){const p=near?near:freeSpot();if(!p)return;const close=Math.max(0,1-dist(p,{x:CEN,y:CEN})/42);
  let l=Math.round(close*close*30+rnd(-4,5));if(Math.random()<.18)l=ri(1,8);if(close>.6&&Math.random()<.12)l=ri(26,35);if(Math.random()<.3)l=ri(10,20);l=Math.max(1,Math.min(35,l));
  const k=Object.keys(MON)[ri(0,3)];G.obj.push({id:++G.id,t:'m',k,l,x:p.x,y:p.y})}
@@ -287,7 +287,10 @@ function tick(){halve();botsTick(now());scoutTick(now());const t=now(),dt=Math.m
  if(q.train){q['train_'+q.train.k]=q.train;q.train=null}
  UT.forEach(u=>{const x=q['train_'+u];if(x&&x.end<=t){G.army[u]+=x.n;log(`${UI[u]} Обучено ${x.n}`);q['train_'+u]=null}});
  let g=0;for(;g<20;g++){const m=G.m.filter(m=>m.t<=t).sort((a,b)=>a.t-b.t)[0];if(!m)break;step(m)}
- let mons=G.obj.filter(o=>o.t==='m').length;if(t>=G.spawn){let n=Math.min(40,1+Math.floor((t-G.spawn)/60000));while(n--&&mons<270){spawnMon();mons++}G.spawn=t+rnd(20000,90000)}}
+ /* монстры: раз в 10 с подсыпаем по всей карте, а возле твоего замка держим не меньше 60 */
+ if(t>=G.spawn||G.spawn-t>10000){const m=G.obj.filter(o=>o.t==='m'),near=m.filter(o=>dist(o,CITY)<=22).length;
+  for(let i=Math.min(8,60-near);i>0;i--){const p=freeSpot(22);if(p)spawnMon(p)}
+  for(let i=Math.min(4,300-m.length);i>0;i--)spawnMon();G.spawn=t+10000}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 
 /* panels */
