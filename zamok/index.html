@@ -144,14 +144,14 @@ const intel=k=>{const r=(G.intel||{})[k];return r&&now()-r.at<INTEL?r:null};
 const troops=a=>UT.map(u=>UI[u]+' '+fmt(a[u])).join(' · ');
 const scoutBtn=k=>{const out=(G.scouts||[]).find(x=>x.k===k&&x.st==='go');return `<br><button data-a="scout" data-k="${k}" style="margin-top:6px" ${out||(G.scouts||[]).length>=maxS()?'disabled':''}>${out?'🕵️ Разведчик в пути, '+ft((out.t1-now())/1000):`🕵️ Разведать (${maxS()-(G.scouts||[]).length}/${maxS()}) · ${ft(scTime(scPos(k)))}`}</button>`};
 const scPos=k=>k[0]==='c'?botPos(+k.slice(1)):obj(+k.slice(1));
-function cityInfo(i){const b=G.bots[i],r=intel('c'+i);return (r?`<br>${troops(r.army)} <small>(${b.l} ур.)</small><br><small>📦 Ресурсов ${fmt(r.res)} · разведано ${ft((now()-r.at)/1000)} назад</small>`:'<br><small>Войска и склад неизвестны</small>')+scoutBtn('c'+i)}
+function cityInfo(i){const b=G.bots[i],r=intel('c'+i);return (r?`<br>${troops(r.army)} <small>(${b.l} ур.)</small><br><small>📦 На складе:</small><br>${RN.map(x=>`<span class="chip">${RI[x]} ${fmt(r.res/4)}</span>`).join('')}<br><small>Заберёшь до ${fmt(r.res*.3)} всего · разведано ${ft((now()-r.at)/1000)} назад</small>`:'<br><small>Войска и склад неизвестны</small>')+scoutBtn('c'+i)}
 function mineInfo(id){const d=diggers(id);if(!d.length)return '';const r=intel('m'+id);
  return d.map(i=>`<br>🤖 ${G.bots[i].m.st==='get'?'Тут копает':'Сюда идёт'} <b>${BOTS[i][0]}</b>: ${r&&r.who[i]?troops(r.who[i])+` <small>(${G.bots[i].l} ур.)</small>`:'<small>войска неизвестны</small>'}`).join('')+scoutBtn('m'+id)}
 function sendScout(k){if(!G.scouts)G.scouts=[];const o=scPos(k);if(!o||G.scouts.length>=maxS()||G.scouts.some(x=>x.k===k&&x.st==='go'))return;const tr=scTime(o)*1000;G.scouts.push({k,x:o.x,y:o.y,tr,st:'go',t0:now(),t1:now()+tr})}
 function scoutTick(t){if(!G.scouts)G.scouts=[];if(!G.intel)G.intel={};let changed=false;
  for(const c of G.scouts){if(c.t1>t)continue;
   if(c.st==='go'){const id=+c.k.slice(1);changed=true;
-   if(c.k[0]==='c'){const b=G.bots[id];G.intel[c.k]={at:t,army:botArmy(id,b.army),res:b.res};log(`🕵️ Разведка: ${BOTS[id][0]} — ${troops(G.intel[c.k].army)}`)}
+   if(c.k[0]==='c'){const b=G.bots[id];G.intel[c.k]={at:t,army:botArmy(id,b.army),res:b.res};log(`🕵️ Разведка: ${BOTS[id][0]} — ${troops(G.intel[c.k].army)}\n📦 ${RN.map(x=>RI[x]+fmt(b.res/4)).join(' ')}`)}
    else{const who={};diggers(id).forEach(i=>who[i]=squad(i));G.intel[c.k]={at:t,who};log('🕵️ Разведка шахты: '+(Object.keys(who).length?Object.keys(who).map(i=>BOTS[i][0]+' — '+troops(who[i])).join('; '):'никого нет'))}
    c.st='back';c.t0=t;c.t1=t+c.tr}
   else{c.done=true;changed=true}}
