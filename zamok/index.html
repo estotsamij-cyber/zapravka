@@ -328,7 +328,7 @@ function openSheet(o){sel=o;const sh=$('sheet');sh.style.display='block';let h,f
  if(mm){const S={go:'идёт сюда',gather:'собирает',back:'возвращается'};sh.innerHTML=h+`<br><br>Твой отряд ${S[mm.st]}: ${UT.map(u=>UI[u]+fmt(mm.army[u])).join(' ')}<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button>${mm.st==='back'?'':`<button data-a="recall" data-k="${tid}">↩️ Вернуть в город</button>`}</div>`;return}
  if(o.t==='m'){const tot=Math.round(300+o.l*o.l*180);h+=`<br><small>Добыча ≈</small><br>${RN.map(x=>`<span class="chip">${RI[x]} ${fmt(tot*(x===MON[o.k].fav?.55:.15)*(1+.08*tl('loot')))}</span>`).join('')}`;if(o.l>=12)h+=`<br><small>⚡ 1м или 5м: шанс 35% · 🎁 2ч: шанс ${10+tl('luck')}%</small>`}
  h+=`<br><small>Дорога ${ft(travel(o))}</small>`;
- if(!(o.t==='c'&&G.castle>now())){h+=UT.map(u=>`<div class="r" style="margin-top:6px"><span>${UI[u]} ${UN[u]} (${fmt(G.army[u])})</span><span style="white-space:nowrap"><input inputmode="numeric" id="n_${u}" value="" placeholder="0"> <button data-a="max" data-k="${u}">Макс</button></span></div>`).join('')}
+ if(!(o.t==='c'&&G.castle>now())){h+=UT.map(u=>`<div class="r" style="margin-top:6px"><span>${UI[u]} ${UN[u]} (${fmt(G.army[u])})</span><span style="white-space:nowrap"><input inputmode="numeric" autocomplete="off" id="n_${u}" value="" placeholder="0"> <button data-a="max" data-k="${u}">Макс</button></span></div>`).join('')}
  if(!(o.t==='c'&&G.castle>now())&&(o.t!=='r'||diggers(o.id).length))h+=`<button data-a="best" style="margin-top:9px;width:100%">🧮 Оптимальный отряд</button><div id="bestmsg" style="margin-top:6px;color:#ffe08a"></div>`;
  h+=`<div id="cap" style="margin-top:8px"></div>`;
  h+=`<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button><button data-a="send" ${G.m.length>=maxM()||busy||(o.t==='c'&&G.castle>now())?'disabled':''}>${busy?'Уже в пути':G.m.length>=maxM()?'Все марши заняты':'Отправить'}</button></div>`;sh.innerHTML=h;capInfo()}
@@ -490,7 +490,10 @@ const stop=()=>{vx=vy=0},clamp=()=>{cam.x=Math.max(0,Math.min(N,cam.x));cam.y=Ma
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(!P.size)moved=0;else moved=99;if(Math.hypot(vx,vy)>.002)moved=99;stop();mt=e.timeStamp;P.set(e.pointerId,[e.offsetX,e.offsetY]);pd=0};
 cv.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.offsetX-p[0],dy=e.offsetY-p[1];P.set(e.pointerId,[e.offsetX,e.offsetY]);moved+=Math.abs(dx)+Math.abs(dy);
  if(P.size>1){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)Z=Math.max(14,Math.min(80,Z*d/pd));pd=d;moved=99}else{cam.x-=dx/Z;cam.y-=dy/Z;clamp();const dt=Math.max(8,e.timeStamp-mt);vx=vx*.4-dx/Z/dt*.6;vy=vy*.4-dy/Z/dt*.6}mt=e.timeStamp};
-cv.onpointerup=e=>{P.delete(e.pointerId);pd=0;if(P.size||moved<=10||e.timeStamp-mt>80)stop();if(moved>10||P.size)return;const x=(e.offsetX-W/2)/Z+cam.x,y=(e.offsetY-H/2)/Z+cam.y;
+/* окно выезжает под палец: тот же тап не должен попасть в поле ввода и вызвать клавиатуру */
+const guard=()=>{const s=$('sheet');s.style.pointerEvents='none';clearTimeout(s._g);s._g=setTimeout(()=>s.style.pointerEvents='',450)};
+cv.addEventListener('touchend',e=>e.preventDefault(),{passive:false});
+cv.onpointerup=e=>{guard();P.delete(e.pointerId);pd=0;if(P.size||moved<=10||e.timeStamp-mt>80)stop();if(moved>10||P.size)return;const x=(e.offsetX-W/2)/Z+cam.x,y=(e.offsetY-H/2)/Z+cam.y;
  if(Math.abs(x-CEN-.5)<1.3&&Math.abs(y-CEN-.5)<1.3)return openSheet({t:'c',x:CEN,y:CEN});
  const bi=BOTS.findIndex((b,i)=>Math.abs(b[1]+.5-x)<.9&&Math.abs(b[2]+.4-y)<.9);if(bi>=0)return botSheet(bi);
  const o=G.obj.find(o=>Math.abs(o.x+.5-x)<.6&&Math.abs(o.y+.5-y)<.6);if(o)openSheet(o);else $('sheet').style.display='none'};
