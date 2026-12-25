@@ -495,10 +495,9 @@ const stop=()=>{vx=vy=0},clamp=()=>{cam.x=Math.max(0,Math.min(N,cam.x));cam.y=Ma
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(!P.size)moved=0;else moved=99;if(Math.hypot(vx,vy)>.002)moved=99;stop();mt=e.timeStamp;P.set(e.pointerId,[e.offsetX,e.offsetY]);pd=0};
 cv.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.offsetX-p[0],dy=e.offsetY-p[1];P.set(e.pointerId,[e.offsetX,e.offsetY]);moved+=Math.abs(dx)+Math.abs(dy);
  if(P.size>1){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)Z=Math.max(14,Math.min(80,Z*d/pd));pd=d;moved=99}else{cam.x-=dx/Z;cam.y-=dy/Z;clamp();const dt=Math.max(8,e.timeStamp-mt);vx=vx*.4-dx/Z/dt*.6;vy=vy*.4-dy/Z/dt*.6}mt=e.timeStamp};
-/* окно выезжает под палец: тот же тап не должен попасть в поле ввода и вызвать клавиатуру */
-const guard=()=>{const s=$('sheet');s.style.pointerEvents='none';clearTimeout(s._g);s._g=setTimeout(()=>s.style.pointerEvents='',450)};
+/* окно выезжает под палец: гасим «эхо» тапа по карте, чтобы оно не попало в поле ввода */
 cv.addEventListener('touchend',e=>e.preventDefault(),{passive:false});
-cv.onpointerup=e=>{guard();P.delete(e.pointerId);pd=0;if(P.size||moved<=10||e.timeStamp-mt>80)stop();if(moved>10||P.size)return;const x=(e.offsetX-W/2)/Z+cam.x,y=(e.offsetY-H/2)/Z+cam.y;
+cv.onpointerup=e=>{P.delete(e.pointerId);pd=0;if(P.size||moved<=10||e.timeStamp-mt>80)stop();if(moved>10||P.size)return;const x=(e.offsetX-W/2)/Z+cam.x,y=(e.offsetY-H/2)/Z+cam.y;
  if(Math.abs(x-CEN-.5)<1.3&&Math.abs(y-CEN-.5)<1.3)return openSheet({t:'c',x:CEN,y:CEN});
  const bi=BOTS.findIndex((b,i)=>Math.abs(b[1]+.5-x)<.9&&Math.abs(b[2]+.4-y)<.9);if(bi>=0)return botSheet(bi);
  const o=G.obj.find(o=>Math.abs(o.x+.5-x)<.6&&Math.abs(o.y+.5-y)<.6);if(o)openSheet(o);else $('sheet').style.display='none'};
