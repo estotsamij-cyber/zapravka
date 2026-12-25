@@ -231,6 +231,16 @@ function mkMarch(b,i,kind,a,to,c,extra){const P=botPos(i),sp=1+.15*(b.tech.march
 const bTake=(b,part)=>{const n=sumA(b.a),k=Math.min(n*part,bcap(b))/Math.max(1,n),a={};UT.forEach(u=>a[u]=Math.floor(b.a[u]*k));return a};
 function bGather(b,i,c){const P=botPos(i),busy=new Set(b.ms.map(m=>m.id)),near=G.obj.filter(o=>o.t==='r'&&!busy.has(o.id)).sort((x,y)=>dist(P,x)-dist(P,y)).slice(0,4);
  if(!near.length)return;const o=near[ri(0,near.length-1)],a=bTake(b,.3);if(sumA(a)>=20)mkMarch(b,i,'mine',a,o,c,{id:o.id})}
+/* охота: берёт монстра пожирнее из тех, что по силам с небольшими потерями */
+const monStats=lv=>{const o={};UT.forEach(u=>o[u]={a:BASE[u].a*lvMul(lv[u]),d:BASE[u].d*lvMul(lv[u]),h:BASE[u].h});return o};
+const monFight=(b,a,o)=>clash(a,monArmy(o.k,o.l),bStats(b),monStats(monLv(o.k,o.l)));
+function bHunt(b,i,c){const a=bTake(b,.6),n=sumA(a);if(n<60)return false;const P=botPos(i),busy=new Set([...G.m.map(m=>m.target),...G.bots.flatMap(x=>x.ms.filter(m=>m.kind==='mon').map(m=>m.id))]);
+ const near=G.obj.filter(o=>o.t==='m'&&!busy.has(o.id)&&dist(P,o)<=25).sort((x,y)=>y.l-x.l||dist(P,x)-dist(P,y));let tries=0;
+ for(const o of near){if(sumA(monArmy(o.k,o.l))>n*1.5)continue;if(++tries>8)break;const x=monFight(b,a,o),left=healed(a,x.a,0);
+  if(x.win&&n-sumA(left)<=n*.08){mkMarch(b,i,'mon',a,o,c,{id:o.id});return true}}return false}
+/* ускорители тратит с умом: на самый долгий таймер и так, чтобы не сгорало больше половины */
+function bSpeed(b,c){const sp=b.sp||(b.sp={60:0,300:0,7200:0});for(let k=0;k<6;k++){const list=[b.up&&{left:b.up-c,cut:ms=>b.up-=ms},b.bup&&{left:b.bup.t-c,cut:ms=>b.bup.t-=ms},b.rs&&{left:b.rs.t-c,cut:ms=>b.rs.t-=ms}].filter(Boolean).sort((x,y)=>y.left-x.left),q=list[0];if(!q)return;
+ const s=[7200,300,60].find(s=>sp[s]>0&&q.left>=s*500);if(!s)return;sp[s]--;q.cut(s*1000)}}
 /* на кого пойти: сосед или ты — куда захочется, но чаще туда, где по силам */
 function bAttack(b,i,c){const a=bTake(b,.75);if(sumA(a)<100)return;const P=botPos(i),mine=botPow(b,a);
  const cand=G.bots.map((e,j)=>j).filter(j=>j!==i).sort((x,y)=>dist(P,botPos(x))-dist(P,botPos(y))).slice(0,6);cand.push(ri(0,G.bots.length-1));
@@ -239,11 +249,15 @@ function bAttack(b,i,c){const a=bTake(b,.75);if(sumA(a)<100)return;const P=botPo
  const pool=fit.length&&Math.random()<.85?fit:cand.filter(j=>j!==i),t=pool[ri(0,pool.length-1)];if(t===undefined)return;
  const to=t===PLAYER?CITY:botPos(t);mkMarch(b,i,'city',a,to,c,{tgt:t});
  if(t===PLAYER){G.pwar=c+rnd(3,9)*60000;log(`🚨 ${BOTS[i][0]} идёт на тебя: ${fmt(sumA(a))} бойцов!`)}}
-function bHome(b,m){UT.forEach(u=>b.a[u]+=m.a[u]);b.res+=m.loot||0;b.ms.splice(b.ms.indexOf(m),1)}
+function bHome(b,m){UT.forEach(u=>b.a[u]+=m.a[u]);const got=m.loot||0;b.res+=got*(m.kind==='mon'?.7:1);if(m.kind==='mon')b.fund+=got*.3;b.ms.splice(b.ms.indexOf(m),1)}
 const goBack=(m,c)=>{m.st='back';m.t0=c;m.t1=c+m.tr};
 const bLoad=(b,a)=>UT.reduce((s,u)=>s+a[u]*LOAD[u]*(1+.1*(b.tech.load||0)),0);
 function bArrive(b,i,m,c){const me=BOTS[i][0];
  if(m.st==='back')return bHome(b,m);
+ if(m.kind==='mon'){const o=obj(m.id);if(!o||G.m.some(x=>x.target===m.id))return goBack(m,c);
+  const x=monFight(b,m.a,o);m.a=healed(m.a,x.a,0);if(x.win){m.loot=lootTot(o.l);
+   if(o.l>=12){const sp=b.sp||(b.sp={60:0,300:0,7200:0});if(Math.random()<.35)sp[Math.random()<.6?60:300]++;if(Math.random()<.1)sp[7200]++}drop(o)}
+  return goBack(m,c)}
  if(m.kind==='city'){
   if(m.tgt===PLAYER){const d={...G.army},cl=clash(m.a,d,bStats(b),myStats()),left=healed(d,cl.b,tl('heal')),lost=Math.round(sumA(d)-sumA(left)),win=sumA(d)<1||cl.win;
    G.army=left;m.a=healed(m.a,cl.a,0);
@@ -273,9 +287,10 @@ function botsTick(t){if(G.raid){delete G.raid}G.bots.forEach(upBot);
  if(!G.pwar)G.pwar=t+4*60000;
  G.bots.forEach((b,i)=>{if(t<=b.last)return;if(t-b.last>6000)b.last=t-1000;
   const c=t,dt=(c-b.last)/1000;b.last=c;bGrow(b,c,dt);
+  bSpeed(b,c);
   for(const m of [...b.ms])if(b.ms.includes(m)&&m.t1<=c)bArrive(b,i,m,c);
   if(!b.war)b.war=c+rnd(40,400)*1000/b.aggr;
-  if(b.ms.length<bmax(b)){if(b.war<=c&&!b.ms.some(m=>m.kind==='city')){bAttack(b,i,c);b.war=c+rnd(60,480)*1000/b.aggr}else if(Math.random()<.2)bGather(b,i,c)}})}
+  if(b.ms.length<bmax(b)){if(b.war<=c&&!b.ms.some(m=>m.kind==='city')){bAttack(b,i,c);b.war=c+rnd(60,480)*1000/b.aggr}else if(Math.random()<.2){if(!(b.ms.filter(m=>m.kind==='mon').length<2&&Math.random()<.6&&bHunt(b,i,c)))bGather(b,i,c)}}})}
 function botSheet(i){openSheet(botObj(-i-1))}
 /* один раз ополовиниваем то, что уже идёт в старом сейве */
 function halve(){if(G.half)return;G.half=1;const t=now(),h=(e,n)=>e>n?n+(e-n)/2:e;
