@@ -188,7 +188,9 @@ function initBots(){if(G.bots)return;G.bots=BOTS.map((b,i)=>({l:1,res:2000,army:
 const botCost=l=>2500*Math.pow(1.75,l-1);
 function botMarch(b,i,t){const P=botPos(i),mine=G.obj.filter(o=>o.t==='r'&&!G.m.some(m=>m.target===o.id)).sort((a,c)=>dist(P,a)-dist(P,c))[ri(0,2)];
  if(mine){const tr=Math.max(5,dist(P,mine)*2.5)*1000;b.m={n:Math.floor(b.army*.5),id:mine.id,x:mine.x,y:mine.y,st:'go',t0:t,t1:t+tr,tr,take:0}}}
-function botsTick(t){G.bots.forEach((b,i)=>{if(t<=b.last)return;const step=Math.max(1000,(t-b.last)/3000);
+/* боты живут только пока ты в игре: пропуск сдвигает все их таймеры */
+function botsTick(t){if(!G.botFix){G.botFix=1;G.bots.forEach(b=>{if(b.l>G.b.hall){b.l=G.b.hall;b.up=0;b.res=Math.min(b.res,botCost(b.l));b.army=Math.min(b.army,600*b.l)}})}
+ G.bots.forEach((b,i)=>{if(t<=b.last)return;const gap=t-b.last;if(gap>5000){const skip=gap-1000;if(b.up)b.up+=skip;if(b.m){b.m.t0+=skip;b.m.t1+=skip}b.last+=skip}const step=1000;
  while(b.last<t){const c=Math.min(t,b.last+step),dt=(c-b.last)/1000;b.last=c;
   b.res+=7*b.l*Math.pow(1.08,b.l)*b.pow*dt;b.army=Math.min(600*b.l,b.army+.15*b.l*b.pow*dt);
   if(b.up&&b.up<=c){b.l++;b.up=0}
