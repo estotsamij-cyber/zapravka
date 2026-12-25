@@ -136,6 +136,12 @@ const botObj=id=>{const i=-id-1;return{t:'b',i,id,x:BOTS[i][1],y:BOTS[i][2]}};
 /* боты сами не нападают; идущий набег из старого сохранения отменяем */
 function raidTick(){if(G.raid){G.bots[G.raid.i].army+=G.raid.n;G.raid=null}delete G.nextRaid}
 
+/* сила: атака × защита × здоровье одного бойца (под корнем) × число */
+const uPow=u=>{const x=stat(u);return Math.sqrt(x.a*x.d*x.h)/10},myPow=a=>Math.round(UT.reduce((s,u)=>s+a[u]*uPow(u),0));
+const foePow=(a,lv)=>Math.round(UT.reduce((s,u)=>s+a[u]*lvMul(lv[u])*Math.sqrt(BASE[u].a*BASE[u].d*BASE[u].h)/10,0));
+const botOut=i=>{const b=G.bots[i],m=b.m;return m?Math.min(b.army,m.n!==undefined?m.n:Math.floor(b.army*.5)):0},botHome=i=>Math.max(0,G.bots[i].army-botOut(i));
+const powChip=(p,t)=>`<span class="chip" style="color:#ffcf6b">💪 ${t||'Сила'} ${fmt(p)}</span>`;
+
 /* разведка */
 const INTEL=10*60000,maxS=()=>1+tl('scouts'),scTime=o=>Math.max(2,dist(CITY,o)*.4/(1+.15*tl('sspd')));
 const squad=i=>{const b=G.bots[i],m=b.m;return botArmy(i,Math.floor(m&&m.n!==undefined?m.n:b.army*.5))};
@@ -144,14 +150,14 @@ const intel=k=>{const r=(G.intel||{})[k];return r&&now()-r.at<INTEL?r:null};
 const troops=a=>UT.map(u=>UI[u]+' '+fmt(a[u])).join(' · ');
 const scoutBtn=k=>{const out=(G.scouts||[]).find(x=>x.k===k&&x.st==='go');return `<br><button data-a="scout" data-k="${k}" style="margin-top:6px" ${out||(G.scouts||[]).length>=maxS()?'disabled':''}>${out?'🕵️ Разведчик в пути, '+ft((out.t1-now())/1000):`🕵️ Разведать (${maxS()-(G.scouts||[]).length}/${maxS()}) · ${ft(scTime(scPos(k)))}`}</button>`};
 const scPos=k=>k[0]==='c'?botPos(+k.slice(1)):obj(+k.slice(1));
-function cityInfo(i){const b=G.bots[i],r=intel('c'+i);return (r?`<br>${troops(r.army)} <small>(${b.l} ур.)</small><br><small>📦 На складе:</small><br>${RN.map(x=>`<span class="chip">${RI[x]} ${fmt(r.res/4)}</span>`).join('')}<br><small>Заберёшь до ${fmt(r.res*.3)} всего · разведано ${ft((now()-r.at)/1000)} назад</small>`:'<br><small>Войска и склад неизвестны</small>')+scoutBtn('c'+i)}
+function cityInfo(i){const b=G.bots[i],r=intel('c'+i);return (r?`<br><small>🏰 В замке:</small><br>${troops(r.army)} <small>(${b.l} ур.)</small><br>${powChip(foePow(r.army,botLv(b.l)),'в замке')}${r.out?`<br><small>🚩 В походе ${fmt(sumA(r.out))} бойцов</small> ${powChip(foePow(r.out,botLv(b.l)),'в походе')}<br>${powChip(foePow(r.army,botLv(b.l))+foePow(r.out,botLv(b.l)),'всего')}`:''}<br>${powChip(myPow(G.army),'у тебя дома')}<br><small>📦 На складе:</small><br>${RN.map(x=>`<span class="chip">${RI[x]} ${fmt(r.res/4)}</span>`).join('')}<br><small>Заберёшь до ${fmt(r.res*.3)} всего · разведано ${ft((now()-r.at)/1000)} назад</small>`:'<br><small>Войска и склад неизвестны</small>')+scoutBtn('c'+i)}
 function mineInfo(id){const d=diggers(id);if(!d.length)return '';const r=intel('m'+id);
- return '<br><small style="color:#ff9d8a">⚔️ Придёшь, пока он копает: будет бой</small>'+d.map(i=>`<br>🤖 ${G.bots[i].m.st==='get'?'Тут копает':'Сюда идёт'} <b>${BOTS[i][0]}</b>: ${r&&r.who[i]?troops(r.who[i])+` <small>(${G.bots[i].l} ур.)</small>`:'<small>войска неизвестны</small>'}`).join('')+scoutBtn('m'+id)}
+ return '<br><small style="color:#ff9d8a">⚔️ Придёшь, пока он копает: будет бой</small>'+d.map(i=>`<br>🤖 ${G.bots[i].m.st==='get'?'Тут копает':'Сюда идёт'} <b>${BOTS[i][0]}</b>: ${r&&r.who[i]?troops(r.who[i])+` <small>(${G.bots[i].l} ур.)</small> ${powChip(foePow(r.who[i],botLv(G.bots[i].l)))}`:'<small>войска неизвестны</small>'}`).join('')+scoutBtn('m'+id)}
 function sendScout(k){if(!G.scouts)G.scouts=[];const o=scPos(k);if(!o||G.scouts.length>=maxS()||G.scouts.some(x=>x.k===k&&x.st==='go'))return;const tr=scTime(o)*1000;G.scouts.push({k,x:o.x,y:o.y,tr,st:'go',t0:now(),t1:now()+tr})}
 function scoutTick(t){if(!G.scouts)G.scouts=[];if(!G.intel)G.intel={};let changed=false;
  for(const c of G.scouts){if(c.t1>t)continue;
   if(c.st==='go'){const id=+c.k.slice(1);changed=true;
-   if(c.k[0]==='c'){const b=G.bots[id];G.intel[c.k]={at:t,army:botArmy(id,b.army),res:b.res};log(`🕵️ Разведка: ${BOTS[id][0]} — ${troops(G.intel[c.k].army)}\n📦 ${RN.map(x=>RI[x]+fmt(b.res/4)).join(' ')}`)}
+   if(c.k[0]==='c'){const b=G.bots[id];G.intel[c.k]={at:t,army:botArmy(id,botHome(id)),out:botOut(id)?botArmy(id,botOut(id)):null,res:b.res};log(`🕵️ Разведка: ${BOTS[id][0]} — ${troops(G.intel[c.k].army)}\n📦 ${RN.map(x=>RI[x]+fmt(b.res/4)).join(' ')}`)}
    else{const who={};diggers(id).forEach(i=>who[i]=squad(i));G.intel[c.k]={at:t,who};log('🕵️ Разведка шахты: '+(Object.keys(who).length?Object.keys(who).map(i=>BOTS[i][0]+' — '+troops(who[i])).join('; '):'никого нет'))}
    c.st='back';c.t0=t;c.t1=t+c.tr}
   else{c.done=true;changed=true}}
@@ -176,7 +182,7 @@ function arrive(m){const o=m.target===0?{t:'c',x:CEN,y:CEN}:m.target<0?botObj(m.
    log(`⚔️ Выбил с шахты: ${n}! Его отряд разбит, отнято ${RI[o.k]} ${fmt(got)}. Потеряно ${fmt(rr.lost)}`)}
   stolen=Math.floor(Math.min(stolen,loadCap(m.army)));m.stolen=stolen;if(stolen){m.res=o.k;m.loot={[o.k]:stolen}}
   const take=Math.min(o.a,Math.max(0,loadCap(m.army)-stolen));m.taking=take;m.res=o.k;m.st='gather';m.start=m.t;m.t+=Math.max(2,take/(22*(1+.15*tl('gather'))))*1000;return}
- if(o.t==='b'){const b=G.bots[o.i],n=BOTS[o.i][0],rr=fight(m.army,botArmy(o.i,b.army),botLv(b.l));m.army=rr.back;b.army=Math.floor(sumA(rr.b));
+ if(o.t==='b'){const b=G.bots[o.i],n=BOTS[o.i][0],out=botOut(o.i),rr=fight(m.army,botArmy(o.i,botHome(o.i)),botLv(b.l));m.army=rr.back;b.army=out+Math.floor(sumA(rr.b));
   if(!rr.win){log(`💀 ${n} отбился. Потеряно ${fmt(rr.lost)}`);return back()}
   const take=Math.floor(Math.min(loadCap(m.army),b.res*.3));b.res-=take;m.loot={};RN.forEach(x=>m.loot[x]=Math.floor(take/4));log(`⚔️ Разнёс: ${n}! Добыча ${fmt(take)}, потеряно ${fmt(rr.lost)}`);return back()}
  const foe=o.t==='c'?castleArmy:monArmy(o.k,o.l),r=fight(m.army,foe,o.t==='c'?{inf:30,arc:30,cav:30}:monLv(o.k,o.l));m.army=r.back;
@@ -247,7 +253,7 @@ function marchHTML(){const S={go:'идёт к цели',gather:'собирает
 function openSheet(o){sel=o;const sh=$('sheet');sh.style.display='block';let h,foe;
  if(o.t==='r')h=`<b>${RI[o.k]} Шахта</b><br>Запас: ${fmt(o.a)}`+mineInfo(o.id);
  else if(o.t==='b'){const b=G.bots[o.i];h=`<b>🤖 ${BOTS[o.i][0]}, ратуша ${b.l}</b>`+cityInfo(o.i)+`<br><small>Победишь, унесёшь до 30% склада, сколько поднимешь</small>`}
- else{foe=o.t==='c'?castleArmy:monArmy(o.k,o.l);h=o.t==='c'?`<b>🏰 Замок лорда</b><br>${G.castle>now()?'Сейчас твой 👑':'Захвати на 1–5 дней'}`:`<b>${MON[o.k].e} ${MON[o.k].n}, ${o.l} лвл</b>`;{const lv=o.t==='c'?{inf:30,arc:30,cav:30}:monLv(o.k,o.l);h+=UT.map(u=>`<br>${UI[u]} ${UN[u]} <b>${lv[u]} ур.</b> × ${fmt(foe[u])}`).join('')}}
+ else{foe=o.t==='c'?castleArmy:monArmy(o.k,o.l);h=o.t==='c'?`<b>🏰 Замок лорда</b><br>${G.castle>now()?'Сейчас твой 👑':'Захвати на 1–5 дней'}`:`<b>${MON[o.k].e} ${MON[o.k].n}, ${o.l} лвл</b>`;{const lv=o.t==='c'?{inf:30,arc:30,cav:30}:monLv(o.k,o.l);h+=UT.map(u=>`<br>${UI[u]} ${UN[u]} <b>${lv[u]} ур.</b> × ${fmt(foe[u])}`).join('')+'<br>'+powChip(foePow(foe,lv))}}
  const tid=o.t==='c'?0:o.id,mm=G.m.find(m=>m.target===tid),busy=!!mm;
  if(mm){const S={go:'идёт сюда',gather:'собирает',back:'возвращается'};sh.innerHTML=h+`<br><br>Твой отряд ${S[mm.st]}: ${UT.map(u=>UI[u]+fmt(mm.army[u])).join(' ')}<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button>${mm.st==='back'?'':`<button data-a="recall" data-k="${tid}">↩️ Вернуть в город</button>`}</div>`;return}
  if(o.t==='m'){const tot=Math.round(300+o.l*o.l*180);h+=`<br><small>Добыча ≈</small><br>${RN.map(x=>`<span class="chip">${RI[x]} ${fmt(tot*(x===MON[o.k].fav?.55:.15)*(1+.08*tl('loot')))}</span>`).join('')}`;if(o.l>=12)h+=`<br><small>⚡ 1м или 5м: шанс 35% · 🎁 2ч: шанс ${10+tl('luck')}%</small>`}
@@ -255,9 +261,9 @@ function openSheet(o){sel=o;const sh=$('sheet');sh.style.display='block';let h,f
  if(!(o.t==='c'&&G.castle>now())){h+=UT.map(u=>`<div class="r" style="margin-top:6px"><span>${UI[u]} ${UN[u]} (${fmt(G.army[u])})</span><span style="white-space:nowrap"><input inputmode="numeric" id="n_${u}" value="" placeholder="0"> <button data-a="max" data-k="${u}">Макс</button></span></div>`).join('')}
  h+=`<div id="cap" style="margin-top:8px"></div>`;
  h+=`<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button><button data-a="send" ${G.m.length>=maxM()||busy||(o.t==='c'&&G.castle>now())?'disabled':''}>${busy?'Уже в пути':G.m.length>=maxM()?'Все марши заняты':'Отправить'}</button></div>`;sh.innerHTML=h;capInfo()}
-function capInfo(){const c=$('cap');if(!c||!sel)return;const a={};UT.forEach(u=>a[u]=Math.max(0,Math.min(G.army[u],parseInt(($('n_'+u)||{}).value)||0)));const n=a.inf+a.arc+a.cav;let t=`🚩 В марше ${Math.floor(n)} / ${marchCap()}`;if(sel.t==='r'){const take=Math.min(sel.a,loadCap(a));t+=` · 🎒 ${fmt(take)} за ${ft(take/(22*(1+.15*tl('gather'))))}`}c.textContent=t;c.style.color=n>marchCap()?'#ff9d8a':''}
+function capInfo(){const c=$('cap');if(!c||!sel)return;const a={};UT.forEach(u=>a[u]=Math.max(0,Math.min(G.army[u],parseInt(($('n_'+u)||{}).value)||0)));const n=a.inf+a.arc+a.cav;let t=`🚩 В марше ${Math.floor(n)} / ${marchCap()} · 💪 ${fmt(myPow(a))}`;if(sel.t==='r'){const take=Math.min(sel.a,loadCap(a));t+=` · 🎒 ${fmt(take)} за ${ft(take/(22*(1+.15*tl('gather'))))}`}c.textContent=t;c.style.color=n>marchCap()?'#ff9d8a':''}
 document.addEventListener('input',capInfo);
-function statsHTML(){return `<div class="stats"><b></b><b>⚔️ Атака</b><b>🛡️ Защита</b><b>❤️ Здоровье</b>${UT.map(u=>{const x=stat(u);return `<span>${UI[u]} ${UN[u]}</span><span>${+x.a.toFixed(1)}</span><span>${+x.d.toFixed(1)}</span><span>${Math.round(x.h)}</span>`}).join('')}<small>Каждый лвл бараков, стрельбища и конюшни: +3% к атаке, защите и грузу своего войска.<br>🗡️ живучий танк, дешёвый. 🏹 бьют больнее всех, но хилые. 🐎 крепкие во всём, но дорогие.<br>Сильны: 🏹 против 🐎, 🐎 против 🗡️, 🗡️ против 🏹 (урон ×1,6). Растят в «Наука → Войска».</small></div>`}
+function statsHTML(){return `<div class="stats"><b></b><b>⚔️ Атака</b><b>🛡️ Защита</b><b>❤️ Здоровье</b>${UT.map(u=>{const x=stat(u);return `<span>${UI[u]} ${UN[u]}</span><span>${+x.a.toFixed(1)}</span><span>${+x.d.toFixed(1)}</span><span>${Math.round(x.h)}</span>`}).join('')}<small>💪 Сила всей армии дома: <b>${fmt(myPow(G.army))}</b></small><small>Каждый лвл бараков, стрельбища и конюшни: +3% к атаке, защите и грузу своего войска.<br>🗡️ живучий танк, дешёвый. 🏹 бьют больнее всех, но хилые. 🐎 крепкие во всём, но дорогие.<br>Сильны: 🏹 против 🐎, 🐎 против 🗡️, 🗡️ против 🏹 (урон ×1,6). Растят в «Наука → Войска».</small></div>`}
 function render(){$('res').innerHTML=RN.map(r=>`<span>${RI[r]} ${fmt(G.res[r])}</span>`).join('')+`<span>⚔️ ${G.m.length}/${maxM()}</span>`;
  const p=$('panel');p.style.display=tab==='map'?'none':'block';if(tab!=='map'&&BG){if(cv.clientWidth!==W||cv.clientHeight!==H)size();draw()}$('home').style.display=tab==='map'?'':'none';
  if(tab!=='map'){const h={city:cityHTML,tech:techHTML,army:()=>statsHTML()+armyHTML(),march:marchHTML}[tab]();if(p._h!==h){p._h=h;p.innerHTML=h}}}
