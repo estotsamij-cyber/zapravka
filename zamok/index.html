@@ -87,7 +87,7 @@ function spawnMon(near){const p=near?near:freeSpot();if(!p)return;const close=Ma
  const k=Object.keys(MON)[ri(0,3)];G.obj.push({id:++G.id,t:'m',k,l,x:p.x,y:p.y})}
 function spawnMine(){const p=freeSpot();if(!p)return;const close=Math.max(0,1-dist(p,{x:CEN,y:CEN})/42);const a=Math.round((80000+close*close*320000)*rnd(.85,1.15)/1000)*1000;
  G.obj.push({id:++G.id,t:'r',k:RN[ri(0,3)],a,max:a,x:p.x,y:p.y})}
-function fresh(){G={id:0,obj:[],res:{food:3000,wood:3000,iron:1500,gold:800},army:{inf:300,arc:200,cav:100},b:{hall:1,farm:1,saw:1,iron:1,gold:1,bar:1,range:1,stable:1,acad:1},tech:{},q:{build:null,tech:null,train:null},m:[],sp:{60:2,300:1,7200:0},log:[],last:now(),spawn:now()+30000,castle:0};
+function fresh(){G={id:0,obj:[],res:{food:3000,wood:3000,iron:1500,gold:800},army:{inf:300,arc:200,cav:100},b:{hall:1,farm:1,saw:1,iron:1,gold:1,bar:1,range:1,stable:1,acad:1},tech:{},q:{build:null,tech:null},m:[],sp:{60:2,300:1,7200:0},log:[],last:now(),spawn:now()+30000,castle:0};
  G.map=2;G.mid=1;[[31,35],[36,31],[30,31],[37,37]].forEach(([x,y],i)=>G.obj.push({id:++G.id,t:'m',k:Object.keys(MON)[i],l:i+1,x:x+OFF,y:y+OFF}));
  for(let i=0;i<132;i++)spawnMine();for(let i=0;i<240;i++)spawnMon()}
 const tl=k=>G.tech[k]||0;
@@ -282,7 +282,9 @@ function halve(){if(G.half)return;G.half=1;const t=now(),h=(e,n)=>e>n?n+(e-n)/2:
 function tick(){halve();botsTick(now());scoutTick(now());const t=now(),dt=Math.max(0,(t-G.last)/1000);G.last=t;RN.forEach(r=>G.res[r]+=prodRate(r)*dt);
  const q=G.q;['build','build2','build3'].forEach(x=>{const u=q[x];if(u&&u.end<=t){G.b[u.k]++;log(`🔨 ${B[u.k][0]} теперь ${G.b[u.k]} лвл`);q[x]=null}});
  if(q.tech&&q.tech.end<=t){G.tech[q.tech.k]=tl(q.tech.k)+1;log('📜 Исследование готово');q.tech=null}
- if(q.train&&q.train.end<=t){G.army[q.train.k]+=q.train.n;log(`${UI[q.train.k]} Обучено ${q.train.n}`);q.train=null}
+ /* у каждого здания своя очередь обучения; старую общую переносим */
+ if(q.train){q['train_'+q.train.k]=q.train;q.train=null}
+ UT.forEach(u=>{const x=q['train_'+u];if(x&&x.end<=t){G.army[u]+=x.n;log(`${UI[u]} Обучено ${x.n}`);q['train_'+u]=null}});
  let g=0;for(;g<20;g++){const m=G.m.filter(m=>m.t<=t).sort((a,b)=>a.t-b.t)[0];if(!m)break;step(m)}
  let mons=G.obj.filter(o=>o.t==='m').length;if(t>=G.spawn){let n=Math.min(40,1+Math.floor((t-G.spawn)/60000));while(n--&&mons<270){spawnMon();mons++}G.spawn=t+rnd(20000,90000)}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
@@ -313,7 +315,8 @@ function techHTML(){return `<div style="display:flex;gap:8px;margin-bottom:10px"
 /* характеристики войска прямо на его карточке */
 function unitInfo(u){const x=stat(u),l=G.b[BOF[u]],t=tier(u),f=v=>+v.toFixed(1),where={inf:'Бараки',arc:'Стрельбище',cav:'Конюшня'}[u],c=v=>`<span class="chip">${v}</span>`;
  return `<div style="margin-top:8px"><small>${where} <b>${l} лвл</b> · ${t<2?`новый вид на ${t?15:5} лвл`:'высший вид'}</small></div><div>${c('⚔️ Атака '+f(x.a))}${c('🛡️ Защита '+f(x.d))}${c('❤️ Здоровье '+Math.round(x.h))}</div><div><span class="chip" style="color:#ffcf6b">💪 Боец ${f(uPow(u))} · все дома ${fmt(Math.round(G.army[u]*uPow(u)))}</span></div>`}
-function armyHTML(){return qbar('train')+UT.map(u=>`<div class="c"><div class="r"><div class="ic">${UI[u]}<span class="lv">${tier(u)+1}</span></div><div class="tx"><b>${TIER[u][tier(u)]} · ${fmt(G.army[u])}</b><small>${costStr(UCOST[u])}<span class="chip">🎒 ${+unitLoad(u).toFixed(1)}</span></small></div></div>${unitInfo(u)}<div style="display:flex;gap:8px;margin-top:9px">${[10,100,500].map(n=>`<button style="flex:1" data-a="train" data-k="${u}" data-n="${n}" ${G.q.train||!can(mul(UCOST[u],n))?'disabled':''}>+${n}</button>`).join('')}</div></div>`).join('')+'<div class="c"><small>🏹 бьют 🐎, 🐎 бьёт 🗡️, 🗡️ бьёт 🏹. Новый вид войск на 5 и 15 лвл здания.</small></div>'}
+const bigN=u=>Math.max(500,G.b[BOF[u]]*200);
+function armyHTML(){return UT.map(u=>`${qbar('train_'+u)}<div class="c"><div class="r"><div class="ic">${UI[u]}<span class="lv">${tier(u)+1}</span></div><div class="tx"><b>${TIER[u][tier(u)]} · ${fmt(G.army[u])}</b><small>${costStr(UCOST[u])}<span class="chip">🎒 ${+unitLoad(u).toFixed(1)}</span></small></div></div>${unitInfo(u)}<div style="display:flex;gap:8px;margin-top:9px">${[100,500,bigN(u)].filter((n,i,a)=>a.indexOf(n)===i).map(n=>`<button style="flex:1" data-a="train" data-k="${u}" data-n="${n}" ${G.q['train_'+u]||!can(mul(UCOST[u],n))?'disabled':''}>+${n}</button>`).join('')}</div></div>`).join('')+'<div class="c"><small>🏹 бьют 🐎, 🐎 бьёт 🗡️, 🗡️ бьёт 🏹. Новый вид войск на 5 и 15 лвл здания.</small></div>'}
 const mul=(c,n)=>Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v*n]));
 function marchHTML(){const S={go:'идёт к цели',gather:'собирает',back:'возвращается'};return `<b>Марши ${G.m.length}/${maxM()}</b>`+G.m.map(m=>`<div class="c"><div class="r"><span>${S[m.st]} · ${UT.map(u=>UI[u]+fmt(m.army[u])).join(' ')}</span><b>${ft((m.t-now())/1000)}</b></div>${m.st==='back'?'':`<button data-a="recall" data-k="${m.target}" style="margin-top:6px">↩️ Вернуть в город</button>`}</div>`).join('')+(G.castle>now()?`<div class="c">👑 Замок твой ещё ${ft((G.castle-now())/1000)}</div>`:'')+G.bots.map((b,i)=>b.ms.filter(m=>m.kind==='city'&&m.tgt===-1&&m.st==='go').map(m=>`<div class="c" style="border-color:#ff6a55">🚨 ${BOTS[i][0]} идёт на тебя: ${fmt(sumA(m.a))} бойцов, через ${ft((m.t1-now())/1000)}</div>`).join('')).join('')+'<p><b>Войны соседей</b></p>'+((G.news||[]).length?`<div class="c">${G.news.join('<br>')}</div>`:'<div class="c">Пока тихо</div>')+'<p><b>Соседи</b></p>'+G.bots.map((b,i)=>`<div class="c"><div class="r"><span>🤖 ${BOTS[i][0]} · ${b.l} лвл</span><button data-a="goto" data-k="${i}">Показать</button></div></div>`).join('')+'<p><b>Журнал</b></p>'+G.log.map(s=>`<div class="c" style="white-space:pre-line">${s}</div>`).join('')}
 function openSheet(o){sel=o;const sh=$('sheet');sh.style.display='block';let h,foe;
@@ -339,7 +342,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  if(a==='sub')sub=k;
  if(a==='build'&&!inQ(k)&&BQ().some(s=>!G.q[s])&&!need(k)&&can(bCost(k))){const slot=BQ().find(s=>!G.q[s]),s=bTime(k);pay(bCost(k));G.q[slot]={k,dur:s,end:now()+s*1000}}
  if(a==='tech'&&!G.q.tech&&G.b.acad>=openAt(k)&&tl(k)<(TMAX[k]||30)&&can(tCost(k))){const s=tTime(k);pay(tCost(k));G.q.tech={k,dur:s,end:now()+s*1000}}
- if(a==='train'&&!G.q.train){const n=+el.dataset.n,c=mul(UCOST[k],n);if(can(c)){pay(c);const s=n*[.3,.45,.7][tier(k)]/(1+.1*tl('train'));G.q.train={k,n,dur:s,end:now()+s*1000}}}
+ if(a==='train'&&!G.q['train_'+k]){const n=+el.dataset.n,c=mul(UCOST[k],n);if(can(c)){pay(c);const s=n*[.3,.45,.7][tier(k)]/(1+.1*tl('train'));G.q['train_'+k]={k,n,dur:s,end:now()+s*1000}}}
  if(a==='speed'){const q=G.q[el.dataset.q],s=+el.dataset.s;if(q&&G.sp[s]){G.sp[s]--;q.end-=s*1000}}
  if(a==='max'){$('n_'+k).value=Math.max(0,Math.floor(Math.min(G.army[k],marchCap()-UT.filter(u=>u!==k).reduce((s,u)=>s+(parseInt($('n_'+u).value)||0),0))));capInfo()}
  if(a==='recall'){const m=G.m.find(m=>m.target===+k);if(m)recall(m);$('sheet').style.display='none'}
