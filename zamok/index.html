@@ -130,6 +130,8 @@ const healed=(before,left,h)=>{const o={};UT.forEach(u=>o[u]=Math.round(left[u]+
 function fight(mine,foe,lv){const fs={};UT.forEach(u=>fs[u]={a:BASE[u].a*lvMul(lv[u]),d:BASE[u].d*lvMul(lv[u]),h:BASE[u].h});
  const c=clash(mine,foe,myStats(),fs),back=healed(mine,c.a,tl('heal'));return{win:c.win,back,a:c.a,b:c.b,lost:Math.round(sumA(mine)-sumA(back))}}
 function monArmy(k,l){const t=60*Math.pow(1.22,l-1),o={};UT.forEach((u,i)=>o[u]=Math.round(t*MON[k].mix[i]));return o}
+/* добыча с монстра: после 20 лвл растёт заметно круче */
+const lootTot=l=>Math.round((300+l*l*180)*(1+Math.max(0,l-20)*.3));
 const castleArmy={inf:6000,arc:5000,cav:4000};
 
 /* войны с ботами */
@@ -191,7 +193,7 @@ function arrive(m){const o=m.target===0?{t:'c',x:CEN,y:CEN}:m.target<0?botObj(m.
  const foe=o.t==='c'?castleArmy:monArmy(o.k,o.l),r=fight(m.army,foe,o.t==='c'?{inf:30,arc:30,cav:30}:monLv(o.k,o.l));m.army=r.back;
  if(!r.win){log(`💀 Поражение${o.t==='m'?': '+MON[o.k].n+' '+o.l+' лвл':' у замка'}. Потеряно ${fmt(r.lost)}`);return back_()}
  if(o.t==='c'){const d=ri(1,5);G.castle=m.t+d*864e5;log(`👑 ЗАМОК ТВОЙ на ${d} дн.! Производство +50%`);return back_()}
- const tot=Math.round(300+o.l*o.l*180),loot={};RN.forEach(x=>loot[x]=Math.round(tot*(x===MON[o.k].fav?.55:.15)*rnd(.7,1.3)*(1+.08*tl('loot'))));
+ const tot=lootTot(o.l),loot={};RN.forEach(x=>loot[x]=Math.round(tot*(x===MON[o.k].fav?.55:.15)*rnd(.7,1.3)*(1+.08*tl('loot'))));
  let extra='';if(o.l>=12){if(Math.random()<.35){const s=Math.random()<.6?60:300;G.sp[s]++;extra+=`\n⚡ Ускоритель ${s/60}м`}if(Math.random()<.1+.01*tl('luck')){G.sp[7200]++;extra+='\n🎁 Ускоритель 2 часа!'}}
  m.loot=loot;drop(o);log(`⚔️ Победа: ${MON[o.k].n} ${o.l} лвл. Потеряно ${fmt(r.lost)}${extra}`);back_()}
 function step(m){if(m.st==='go')arrive(m);else if(m.st==='gather'){const o=obj(m.target);if(o){const take=Math.min(o.a,m.taking);o.a-=take;m.loot={[m.res]:take+(m.stolen||0)};if(o.a<1000){drop(o);spawnMine()}}m.st='back';m.start=m.t;m.t+=m.tr*1000}
@@ -329,7 +331,7 @@ function openSheet(o){sel=o;const sh=$('sheet');sh.style.display='block';let h,f
  else{foe=o.t==='c'?castleArmy:monArmy(o.k,o.l);h=o.t==='c'?`<b>🏰 Замок лорда</b><br>${G.castle>now()?'Сейчас твой 👑':'Захвати на 1–5 дней'}`:`<b>${MON[o.k].e} ${MON[o.k].n}, ${o.l} лвл</b>`;{const lv=o.t==='c'?{inf:30,arc:30,cav:30}:monLv(o.k,o.l);h+=UT.map(u=>`<br>${UI[u]} ${UN[u]} <b>${lv[u]} ур.</b> × ${fmt(foe[u])}`).join('')+'<br>'+powChip(foePow(foe,lv))}}
  const tid=o.t==='c'?0:o.id,mm=G.m.find(m=>m.target===tid),busy=!!mm;
  if(mm){const S={go:'идёт сюда',gather:'собирает',back:'возвращается'};sh.innerHTML=h+`<br><br>Твой отряд ${S[mm.st]}: ${UT.map(u=>UI[u]+fmt(mm.army[u])).join(' ')}<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button>${mm.st==='back'?'':`<button data-a="recall" data-k="${tid}">↩️ Вернуть в город</button>`}</div>`;return}
- if(o.t==='m'){const tot=Math.round(300+o.l*o.l*180);h+=`<br><small>Добыча ≈</small><br>${RN.map(x=>`<span class="chip">${RI[x]} ${fmt(tot*(x===MON[o.k].fav?.55:.15)*(1+.08*tl('loot')))}</span>`).join('')}`;if(o.l>=12)h+=`<br><small>⚡ 1м или 5м: шанс 35% · 🎁 2ч: шанс ${10+tl('luck')}%</small>`}
+ if(o.t==='m'){const tot=lootTot(o.l);h+=`<br><small>Добыча ≈</small><br>${RN.map(x=>`<span class="chip">${RI[x]} ${fmt(tot*(x===MON[o.k].fav?.55:.15)*(1+.08*tl('loot')))}</span>`).join('')}`;if(o.l>=12)h+=`<br><small>⚡ 1м или 5м: шанс 35% · 🎁 2ч: шанс ${10+tl('luck')}%</small>`}
  h+=`<br><small>Дорога ${ft(travel(o))}</small>`;
  if(!(o.t==='c'&&G.castle>now())){h+=UT.map(u=>`<div class="r" style="margin-top:6px"><span>${UI[u]} ${UN[u]} (${fmt(G.army[u])})</span><span style="white-space:nowrap"><input inputmode="numeric" autocomplete="off" id="n_${u}" value="" placeholder="0"> <button data-a="max" data-k="${u}">Макс</button></span></div>`).join('')}
  if(!(o.t==='c'&&G.castle>now())&&(o.t!=='r'||diggers(o.id).length))h+=`<button data-a="best" style="margin-top:9px;width:100%">🧮 Оптимальный отряд</button><div id="bestmsg" style="margin-top:6px;color:#ffe08a"></div>`;
