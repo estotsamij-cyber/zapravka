@@ -53,10 +53,11 @@ const BOSS={inf:'arc',arc:'cav',cav:'inf'};
 const UCOST={inf:{food:20,wood:10},arc:{wood:20,iron:12},cav:{food:40,iron:20,gold:8}};
 const B={hall:['🏛️ Ратуша',800],farm:['🌾 Ферма',300],saw:['🪚 Лесопилка',300],iron:['⛏️ Железный рудник',400],gold:['🪙 Золотой рудник',500],bar:['🗡️ Бараки',500],range:['🎯 Стрельбище',600],stable:['🐴 Конюшня',700],acad:['🔭 Исследовательская башня',900]};
 const BOF={inf:'bar',arc:'range',cav:'stable'};
-const TECH={troop:{atk_inf:'Атака пехоты',def_inf:'Защита пехоты',hp_inf:'Здоровье пехоты',atk_arc:'Атака лучников',def_arc:'Защита лучников',hp_arc:'Здоровье лучников',atk_cav:'Атака конницы',def_cav:'Защита конницы',hp_cav:'Здоровье конницы',train:'Скорость обучения (+10%)',heal:'Лекари: спасают +3% раненых'},city:{march:'Скорость маршей (+15%)',build:'Скорость стройки (+10%)',gather:'Скорость сбора (+15%)',prod:'Производство (+15%)',load:'Грузоподъёмность (+10%)',size:'Размер марша (+20%)',march3:'Дополнительный марш',loot:'Мародёры: добыча +8%',luck:'Удача: ускоритель 2ч +1%',scouts:'Ещё один разведчик',sspd:'Скорость разведчиков (+15%)',queue:'Ещё одна очередь стройки'}};
-const OPEN={train:2,heal:3,loot:4,march3:5,luck:7},TMAX={heal:10,march3:3,luck:10,scouts:4,queue:2};
+const TECH={troop:{atk_inf:'Атака пехоты',def_inf:'Защита пехоты',hp_inf:'Здоровье пехоты',atk_arc:'Атака лучников',def_arc:'Защита лучников',hp_arc:'Здоровье лучников',atk_cav:'Атака конницы',def_cav:'Защита конницы',hp_cav:'Здоровье конницы',train:'Скорость обучения (+10%)',heal:'Лекари: спасают +3% раненых'},city:{march:'Скорость маршей (+15%)',build:'Скорость стройки (+10%)',gather:'Скорость сбора (+15%)',prod:'Производство (+15%)',load:'Грузоподъёмность (+10%)',size:'Размер марша (+20%)',march3:'Дополнительный марш',loot:'Мародёры: добыча +8%',luck:'Удача: ускоритель 2ч +1%',scouts:'Ещё один разведчик',sspd:'Скорость разведчиков (+15%)',queue:'Ещё одна очередь стройки',rqueue:'Ещё одна очередь науки'}};
+const OPEN={train:2,heal:3,loot:4,march3:5,luck:7},TMAX={heal:10,march3:3,luck:10,scouts:4,queue:2,rqueue:2};
+const TQ=()=>['tech','tech2','tech3'].slice(0,1+tl('rqueue')),inT=k=>TQ().some(s=>G.q[s]&&G.q[s].k===k);
 const BQ=()=>['build','build2','build3'].slice(0,1+tl('queue')),inQ=k=>BQ().some(s=>G.q[s]&&G.q[s].k===k);
-const openAt=k=>k==='queue'?[10,30][Math.min(1,tl(k))]:k==='scouts'?[3,6,10,15][Math.min(3,tl(k))]:k==='march3'?[5,10,20][Math.min(2,tl(k))]:(OPEN[k]||1),maxM=()=>2+tl('march3'),marchCap=()=>Math.round(1000*Math.pow(1.2,tl('size')));
+const openAt=k=>k==='queue'||k==='rqueue'?[10,20][Math.min(1,tl(k))]:k==='scouts'?[3,6,10,15][Math.min(3,tl(k))]:k==='march3'?[5,10,20][Math.min(2,tl(k))]:(OPEN[k]||1),maxM=()=>2+tl('march3'),marchCap=()=>Math.round(1000*Math.pow(1.2,tl('size')));
 const MON={horse:{e:'🐎',n:'Кони',mix:[.2,.13,.67],fav:'food',col:'#b5651d'},zebra:{e:'🦓',n:'Зебры',mix:[.4,.1,.5],fav:'iron',col:'#666'},turtle:{e:'🐢',n:'Черепахи',mix:[.7,.15,.15],fav:'wood',col:'#2e7d32'},cat:{e:'🐈',n:'Коты',mix:[.15,.7,.15],fav:'gold',col:'#8e44ad'}};
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),now=()=>Date.now();
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'м':n>=1e4?(n/1e3).toFixed(1)+'к':String(Math.floor(n));
@@ -102,13 +103,13 @@ const BC={hall:{food:[1,1],wood:[1,1],iron:[.6,4],gold:[.4,10]},farm:{food:[.5,1
  range:{food:[.7,1],wood:[1.4,1],iron:[.4,3],gold:[.3,12]},stable:{food:[1.5,1],wood:[.8,1],iron:[.6,3],gold:[.4,12]},acad:{food:[.6,1],wood:[1,1],iron:[.8,2],gold:[.4,8]}};
 const bCost=k=>{const c=B[k][1]*Math.pow(1.7,G.b[k]-1),o={};for(const [r,[w,from]] of Object.entries(BC[k]))if(G.b[k]+1>=from)o[r]=c*w;return o};
 const bTime=k=>(k==='hall'?22.5:10)*Math.pow(1.45,G.b[k]-1)/(1+.1*tl('build'));
-const tCost=k=>{const c=(k==='march3'?40:k==='queue'?150:1)*700*Math.pow(1.6,tl(k));return{food:c,wood:c,iron:c*.5,gold:c*.3}};
-const tTime=k=>(k==='march3'?20:k==='queue'?60:1)*15*Math.pow(1.4,tl(k));
+const tCost=k=>{const c=(k==='march3'?40:k==='queue'||k==='rqueue'?150:1)*700*Math.pow(1.6,tl(k));return{food:c,wood:c,iron:c*.5,gold:c*.3}};
+const tTime=k=>(k==='march3'?20:k==='queue'||k==='rqueue'?60:1)*15*Math.pow(1.4,tl(k));
 const can=c=>RN.every(r=>(c[r]||0)<=G.res[r]);
 const pay=c=>RN.forEach(r=>G.res[r]-=(c[r]||0));
 const costStr=c=>RN.filter(r=>c[r]).map(r=>`<span class="chip" style="color:${c[r]<=G.res[r]?'#c8f2a8':'#ff9d8a'}">${RI[r]} ${fmt(c[r])}</span>`).join('');
 const card=(ic,lv,title,sub,btn)=>`<div class="c"><div class="r"><div class="ic">${ic}${lv===''?'':`<span class="lv">${lv}</span>`}</div><div class="tx"><b>${title}</b><small>${sub}</small></div>${btn}</div></div>`;
-const TI={queue:'🏗️',scouts:'🕵️',sspd:'💨',hp_inf:'❤️',hp_arc:'❤️',hp_cav:'❤️',atk_inf:'🗡️',def_inf:'🛡️',atk_arc:'🏹',def_arc:'🛡️',atk_cav:'🐎',def_cav:'🛡️',march:'👟',build:'🔨',gather:'🧺',prod:'🏭',load:'🎒',train:'⏱️',heal:'💊',size:'🚩',march3:'3️⃣',loot:'💎',luck:'🍀'};
+const TI={queue:'🏗️',rqueue:'📚',scouts:'🕵️',sspd:'💨',hp_inf:'❤️',hp_arc:'❤️',hp_cav:'❤️',atk_inf:'🗡️',def_inf:'🛡️',atk_arc:'🏹',def_arc:'🛡️',atk_cav:'🐎',def_cav:'🛡️',march:'👟',build:'🔨',gather:'🧺',prod:'🏭',load:'🎒',train:'⏱️',heal:'💊',size:'🚩',march3:'3️⃣',loot:'💎',luck:'🍀'};
 function need(k){const l=G.b[k];if(l>=30)return 'Максимум';if(k!=='hall'&&l>=G.b.hall)return `Нужна ратуша ${l+1} лвл`;
  if(k==='hall'){if(G.b.farm<l||G.b.saw<l)return `Нужны ферма и лесопилка ${l} лвл`;if(l>=4&&G.b.bar<l-1)return `Нужны бараки ${l-1} лвл`}return ''}
 
@@ -281,7 +282,7 @@ function halve(){if(G.half)return;G.half=1;const t=now(),h=(e,n)=>e>n?n+(e-n)/2:
  G.bots.forEach(b=>{if(b.up)b.up=h(b.up,b.last);const m=b.m;if(m){if(m.t1>b.last){m.t0=b.last-(b.last-m.t0)/2;m.t1=h(m.t1,b.last)}m.tr/=2}})}
 function tick(){halve();botsTick(now());scoutTick(now());const t=now(),dt=Math.max(0,(t-G.last)/1000);G.last=t;RN.forEach(r=>G.res[r]+=prodRate(r)*dt);
  const q=G.q;['build','build2','build3'].forEach(x=>{const u=q[x];if(u&&u.end<=t){G.b[u.k]++;log(`🔨 ${B[u.k][0]} теперь ${G.b[u.k]} лвл`);q[x]=null}});
- if(q.tech&&q.tech.end<=t){G.tech[q.tech.k]=tl(q.tech.k)+1;log('📜 Исследование готово');q.tech=null}
+ ['tech','tech2','tech3'].forEach(x=>{const u=q[x];if(u&&u.end<=t){G.tech[u.k]=tl(u.k)+1;log('📜 Исследование готово');q[x]=null}});
  /* у каждого здания своя очередь обучения; старую общую переносим */
  if(q.train){q['train_'+q.train.k]=q.train;q.train=null}
  UT.forEach(u=>{const x=q['train_'+u];if(x&&x.end<=t){G.army[u]+=x.n;log(`${UI[u]} Обучено ${x.n}`);q['train_'+u]=null}});
@@ -290,7 +291,7 @@ function tick(){halve();botsTick(now());scoutTick(now());const t=now(),dt=Math.m
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 
 /* panels */
-function qbar(type){const q=G.q[type];if(!q)return '';const nm=type.startsWith('build')?B[q.k][0]:type==='tech'?{...TECH.troop,...TECH.city}[q.k]:UN[q.k]+' ×'+q.n;
+function qbar(type){const q=G.q[type];if(!q)return '';const nm=type.startsWith('build')?B[q.k][0]:type.startsWith('tech')?{...TECH.troop,...TECH.city}[q.k]:UN[q.k]+' ×'+q.n;
  const left=(q.end-now())/1000,pc=Math.max(0,Math.min(100,100-left/(q.dur||left||1)*100));
  return `<div class="c" style="border-color:#ffd878aa"><div class="r"><b>⏳ ${nm}</b><span>${ft(left)}</span></div><div class="bar"><i style="width:${pc}%"></i></div><div>${[60,300,7200].map(s=>`<button data-a="speed" data-q="${type}" data-s="${s}" ${G.sp[s]?'':'disabled'}>⚡${s<3600?s/60+'м':'2ч'} (${G.sp[s]})</button>`).join(' ')}</div></div>`}
 const rate=v=>v<10?v.toFixed(1):fmt(Math.round(v));
@@ -308,10 +309,10 @@ function milChip(k){if(k==='acad'){const l=G.b.acad;return `<div><span class="ch
  return `<div>${chip(UI[u]+' 💪',a[0],n&&n[0])}${chip('🎒',a[1],n&&n[1])}${n&&n[2]>a[2]?`<br><span class="chip" style="color:#7dff9a">🔥 Новые войска: ${TIER[u][n[2]]}!</span>`:''}</div>`}
 function cityHTML(){return BQ().map(qbar).join('')+(BQ().length>1?`<div style="margin:0 0 8px">🏗️ Очереди: ${BQ().filter(s=>G.q[s]).length}/${BQ().length}</div>`:'')+Object.keys(B).map(k=>{const n=need(k),c=bCost(k),[ic,...nm]=B[k][0].split(' ');return card(ic,G.b[k],nm.join(' '),(PB[k]?'<div>'+prodChip(k)+'</div>':milChip(k))+(n?'🔒 '+n:costStr(c)+`<span class="chip">⏱ ${ft(bTime(k))}</span>`),`<button data-a="build" data-k="${k}" ${n||inQ(k)||BQ().every(s=>G.q[s])||!can(c)?'disabled':''}>▲</button>`)}).join('')+`<button data-a="exp">📤 Забрать сейв</button> <button data-a="imp">📥 Вставить сейв</button><br><br><button data-a="reset">Начать заново</button>`}
 /* что сейчас даёт исследование и что будет на следующем уровне */
-function techChip(k){const l=tl(k),mx=TMAX[k]||30,fix={size:x=>Math.round(1000*Math.pow(1.2,x))+' бойцов',march3:x=>(2+x)+' марша',scouts:x=>(1+x)+' развед.',queue:x=>(1+x)+' очер.',heal:x=>'спасают '+(50+3*x)+'%',luck:x=>'шанс '+(10+x)+'%'};
+function techChip(k){const l=tl(k),mx=TMAX[k]||30,fix={size:x=>Math.round(1000*Math.pow(1.2,x))+' бойцов',march3:x=>(2+x)+' марша',scouts:x=>(1+x)+' развед.',queue:x=>(1+x)+' очер.',rqueue:x=>(1+x)+' очер.',heal:x=>'спасают '+(50+3*x)+'%',luck:x=>'шанс '+(10+x)+'%'};
  const step={train:10,march:15,build:10,gather:15,prod:15,load:10,loot:8,sspd:15}[k]||8,f=fix[k]||(x=>'+'+x*step+'%');
  return `<div><span class="chip" style="color:#ffe08a">📊 ${f(l)}${l<mx?' → '+f(l+1):''}</span></div>`}
-function techHTML(){return `<div style="display:flex;gap:8px;margin-bottom:10px">${[['troop','⚔️ Войска'],['city','🏛️ Город и марши']].map(([k,n])=>`<button style="flex:1" data-a="sub" data-k="${k}" ${sub===k?'':'class="off"'}>${n}</button>`).join('')}</div>`+qbar('tech')+Object.entries(TECH[sub]).map(([k,n])=>{const l=tl(k),c=tCost(k),lock=l>=(TMAX[k]||30)?'Максимум':G.b.acad<openAt(k)?`Откроется с башни ${openAt(k)} лвл`:l>=G.b.acad?`Нужна башня ${l+1} лвл`:'';return card(TI[k],l,n,techChip(k)+(lock?'🔒 '+lock:costStr(c)+`<span class="chip">⏱ ${ft(tTime(k))}</span>`),`<button data-a="tech" data-k="${k}" ${lock||G.q.tech||!can(c)?'disabled':''}>▲</button>`)}).join('')}
+function techHTML(){return `<div style="display:flex;gap:8px;margin-bottom:10px">${[['troop','⚔️ Войска'],['city','🏛️ Город и марши']].map(([k,n])=>`<button style="flex:1" data-a="sub" data-k="${k}" ${sub===k?'':'class="off"'}>${n}</button>`).join('')}</div>`+TQ().map(qbar).join('')+(TQ().length>1?`<div style="margin:0 0 8px">📚 Очереди науки: ${TQ().filter(s=>G.q[s]).length}/${TQ().length}</div>`:'')+Object.entries(TECH[sub]).map(([k,n])=>{const l=tl(k),c=tCost(k),lock=l>=(TMAX[k]||30)?'Максимум':G.b.acad<openAt(k)?`Откроется с башни ${openAt(k)} лвл`:l>=G.b.acad?`Нужна башня ${l+1} лвл`:'';return card(TI[k],l,n,techChip(k)+(lock?'🔒 '+lock:costStr(c)+`<span class="chip">⏱ ${ft(tTime(k))}</span>`),`<button data-a="tech" data-k="${k}" ${lock||inT(k)||TQ().every(s=>G.q[s])||!can(c)?'disabled':''}>▲</button>`)}).join('')}
 /* характеристики войска прямо на его карточке */
 function unitInfo(u){const x=stat(u),l=G.b[BOF[u]],t=tier(u),f=v=>+v.toFixed(1),where={inf:'Бараки',arc:'Стрельбище',cav:'Конюшня'}[u],c=v=>`<span class="chip">${v}</span>`;
  return `<div style="margin-top:8px"><small>${where} <b>${l} лвл</b> · ${t<2?`новый вид на ${t?15:5} лвл`:'высший вид'}</small></div><div>${c('⚔️ Атака '+f(x.a))}${c('🛡️ Защита '+f(x.d))}${c('❤️ Здоровье '+Math.round(x.h))}</div><div><span class="chip" style="color:#ffcf6b">💪 Боец ${f(uPow(u))} · все дома ${fmt(Math.round(G.army[u]*uPow(u)))}</span></div>`}
@@ -341,7 +342,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  if(a==='tab'){tab=k;$('sheet').style.display='none';nav();$('panel').scrollTop=0}
  if(a==='sub')sub=k;
  if(a==='build'&&!inQ(k)&&BQ().some(s=>!G.q[s])&&!need(k)&&can(bCost(k))){const slot=BQ().find(s=>!G.q[s]),s=bTime(k);pay(bCost(k));G.q[slot]={k,dur:s,end:now()+s*1000}}
- if(a==='tech'&&!G.q.tech&&G.b.acad>=openAt(k)&&tl(k)<(TMAX[k]||30)&&can(tCost(k))){const s=tTime(k);pay(tCost(k));G.q.tech={k,dur:s,end:now()+s*1000}}
+ if(a==='tech'&&!inT(k)&&TQ().some(s=>!G.q[s])&&G.b.acad>=openAt(k)&&tl(k)<(TMAX[k]||30)&&can(tCost(k))){const s=tTime(k);pay(tCost(k));G.q[TQ().find(x=>!G.q[x])]={k,dur:s,end:now()+s*1000}}
  if(a==='train'&&!G.q['train_'+k]){const n=+el.dataset.n,c=mul(UCOST[k],n);if(can(c)){pay(c);const s=n*[.3,.45,.7][tier(k)]/(1+.1*tl('train'));G.q['train_'+k]={k,n,dur:s,end:now()+s*1000}}}
  if(a==='speed'){const q=G.q[el.dataset.q],s=+el.dataset.s;if(q&&G.sp[s]){G.sp[s]--;q.end-=s*1000}}
  if(a==='max'){$('n_'+k).value=Math.max(0,Math.floor(Math.min(G.army[k],marchCap()-UT.filter(u=>u!==k).reduce((s,u)=>s+(parseInt($('n_'+u).value)||0),0))));capInfo()}
