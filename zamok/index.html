@@ -100,9 +100,9 @@ const BC={hall:{food:[1,1],wood:[1,1],iron:[.6,4],gold:[.4,10]},farm:{food:[.5,1
  iron:{food:[.8,1],wood:[1.2,1],gold:[.2,12]},gold:{food:[.5,1],wood:[1,1],iron:[.8,1]},bar:{food:[1.3,1],wood:[.6,1],iron:[.7,3],gold:[.3,12]},
  range:{food:[.7,1],wood:[1.4,1],iron:[.4,3],gold:[.3,12]},stable:{food:[1.5,1],wood:[.8,1],iron:[.6,3],gold:[.4,12]},acad:{food:[.6,1],wood:[1,1],iron:[.8,2],gold:[.4,8]}};
 const bCost=k=>{const c=B[k][1]*Math.pow(1.7,G.b[k]-1),o={};for(const [r,[w,from]] of Object.entries(BC[k]))if(G.b[k]+1>=from)o[r]=c*w;return o};
-const bTime=k=>(k==='hall'?45:20)*Math.pow(1.45,G.b[k]-1)/(1+.1*tl('build'));
+const bTime=k=>(k==='hall'?22.5:10)*Math.pow(1.45,G.b[k]-1)/(1+.1*tl('build'));
 const tCost=k=>{const c=(k==='march3'?40:k==='queue'?150:1)*700*Math.pow(1.6,tl(k));return{food:c,wood:c,iron:c*.5,gold:c*.3}};
-const tTime=k=>(k==='march3'?20:k==='queue'?60:1)*30*Math.pow(1.4,tl(k));
+const tTime=k=>(k==='march3'?20:k==='queue'?60:1)*15*Math.pow(1.4,tl(k));
 const can=c=>RN.every(r=>(c[r]||0)<=G.res[r]);
 const pay=c=>RN.forEach(r=>G.res[r]-=(c[r]||0));
 const costStr=c=>RN.filter(r=>c[r]).map(r=>`<span class="chip" style="color:${c[r]<=G.res[r]?'#c8f2a8':'#ff9d8a'}">${RI[r]} ${fmt(c[r])}</span>`).join('');
@@ -137,7 +137,7 @@ const botObj=id=>{const i=-id-1;return{t:'b',i,id,x:BOTS[i][1],y:BOTS[i][2]}};
 function raidTick(){if(G.raid){G.bots[G.raid.i].army+=G.raid.n;G.raid=null}delete G.nextRaid}
 
 /* разведка */
-const INTEL=10*60000,maxS=()=>1+tl('scouts'),scTime=o=>Math.max(3,dist(CITY,o)*.8/(1+.15*tl('sspd')));
+const INTEL=10*60000,maxS=()=>1+tl('scouts'),scTime=o=>Math.max(2,dist(CITY,o)*.4/(1+.15*tl('sspd')));
 const squad=i=>{const b=G.bots[i],m=b.m;return botArmy(i,Math.floor(m&&m.n!==undefined?m.n:b.army*.5))};
 const diggers=id=>G.bots.map((b,i)=>i).filter(i=>{const m=G.bots[i].m;return m&&m.id===id&&m.st!=='back'});
 const intel=k=>{const r=(G.intel||{})[k];return r&&now()-r.at<INTEL?r:null};
@@ -162,13 +162,13 @@ function reopen(){if(!sel||$('sheet').style.display==='none')return;const v=UT.m
 const LOAD={inf:5,arc:3,cav:12};
 const unitLoad=u=>LOAD[u]*[1,1.5,2.5][tier(u)]*(1+.1*tl('load'))*(1+.03*(G.b[BOF[u]]-1));
 const loadCap=a=>UT.reduce((s,u)=>s+a[u]*unitLoad(u),0);
-const travel=o=>Math.max(5,dist(CITY,o)*2.5/(1+.15*tl('march')));
+const travel=o=>Math.max(3,dist(CITY,o)*1.25/(1+.15*tl('march')));
 function log(s){G.log.unshift(s);G.log.length=Math.min(G.log.length,20);const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',5000)}
 const obj=id=>G.obj.find(o=>o.id===id);
 function drop(o){G.obj=G.obj.filter(x=>x!==o)}
 function arrive(m){const o=m.target===0?{t:'c',x:CEN,y:CEN}:m.target<0?botObj(m.target):obj(m.target),back=()=>{m.st='back';m.start=m.t;m.t+=m.tr*1000};
  if(!o){log('Цель пропала, марш идёт домой');return back()}
- if(o.t==='r'){const take=Math.min(o.a,loadCap(m.army));m.taking=take;m.res=o.k;m.st='gather';m.start=m.t;m.t+=Math.max(3,take/(11*(1+.15*tl('gather'))))*1000;return}
+ if(o.t==='r'){const take=Math.min(o.a,loadCap(m.army));m.taking=take;m.res=o.k;m.st='gather';m.start=m.t;m.t+=Math.max(2,take/(22*(1+.15*tl('gather'))))*1000;return}
  if(o.t==='b'){const b=G.bots[o.i],n=BOTS[o.i][0],rr=fight(m.army,botArmy(o.i,b.army),botLv(b.l));m.army=rr.back;b.army=Math.floor(sumA(rr.b));
   if(!rr.win){log(`💀 ${n} отбился. Потеряно ${fmt(rr.lost)}`);return back()}
   const take=Math.floor(Math.min(loadCap(m.army),b.res*.3));b.res-=take;m.loot={};RN.forEach(x=>m.loot[x]=Math.floor(take/4));log(`⚔️ Разнёс: ${n}! Добыча ${fmt(take)}, потеряно ${fmt(rr.lost)}`);return back()}
@@ -188,21 +188,26 @@ function initBots(){if(G.bots)return;G.bots=BOTS.map((b,i)=>({l:1,res:2000,army:
  G.obj=G.obj.filter(o=>G.m.some(m=>m.target===o.id)||BOTS.every((b,i)=>dist(o,botPos(i))>1.8))}
 const botCost=l=>2500*Math.pow(1.75,l-1);
 function botMarch(b,i,t){const P=botPos(i),mine=G.obj.filter(o=>o.t==='r'&&!G.m.some(m=>m.target===o.id)).sort((a,c)=>dist(P,a)-dist(P,c))[ri(0,2)];
- if(mine){const tr=Math.max(5,dist(P,mine)*2.5)*1000;b.m={n:Math.floor(b.army*.5),id:mine.id,x:mine.x,y:mine.y,st:'go',t0:t,t1:t+tr,tr,take:0}}}
+ if(mine){const tr=Math.max(3,dist(P,mine)*1.25)*1000;b.m={n:Math.floor(b.army*.5),id:mine.id,x:mine.x,y:mine.y,st:'go',t0:t,t1:t+tr,tr,take:0}}}
 /* боты живут только пока ты в игре: пропуск сдвигает все их таймеры */
 function botsTick(t){if(!G.botFix){G.botFix=1;G.bots.forEach(b=>{if(b.l>G.b.hall){b.l=G.b.hall;b.up=0;b.res=Math.min(b.res,botCost(b.l));b.army=Math.min(b.army,600*b.l)}})}
  G.bots.forEach((b,i)=>{if(t<=b.last)return;const gap=t-b.last;if(gap>5000){const skip=gap-1000;if(b.up)b.up+=skip;if(b.m){b.m.t0+=skip;b.m.t1+=skip}b.last+=skip}const step=1000;
  while(b.last<t){const c=Math.min(t,b.last+step),dt=(c-b.last)/1000;b.last=c;
   b.res+=7*b.l*Math.pow(1.08,b.l)*b.pow*dt;b.army=Math.min(600*b.l,b.army+.15*b.l*b.pow*dt);
   if(b.up&&b.up<=c){b.l++;b.up=0}
-  if(!b.up&&b.l<25&&b.res>=botCost(b.l)){b.res-=botCost(b.l);b.up=c+240000*Math.pow(1.5,b.l-1)/b.pow}
+  if(!b.up&&b.l<25&&b.res>=botCost(b.l)){b.res-=botCost(b.l);b.up=c+120000*Math.pow(1.5,b.l-1)/b.pow}
   if(!b.m)botMarch(b,i,c);
   else if(b.m.t1<=c){const m=b.m,o=obj(m.id);
-   if(m.st==='go'){if(!o){b.m=null;continue}m.take=Math.min(o.a,b.army*6);m.st='get';m.t0=c;m.t1=c+Math.max(3,m.take/11)*1000}
+   if(m.st==='go'){if(!o){b.m=null;continue}m.take=Math.min(o.a,b.army*6);m.st='get';m.t0=c;m.t1=c+Math.max(2,m.take/22)*1000}
    else if(m.st==='get'){if(o){m.take=Math.min(o.a,m.take);o.a-=m.take;if(o.a<1000&&!G.m.some(x=>x.target===o.id)){drop(o);spawnMine()}}else m.take=0;m.st='back';m.t0=c;m.t1=c+m.tr}
    else{b.res+=m.take;b.m=null}}}})}
 function botSheet(i){openSheet(botObj(-i-1))}
-function tick(){botsTick(now());scoutTick(now());raidTick(now());const t=now(),dt=Math.max(0,(t-G.last)/1000);G.last=t;RN.forEach(r=>G.res[r]+=prodRate(r)*dt);
+/* один раз ополовиниваем то, что уже идёт в старом сейве */
+function halve(){if(G.half)return;G.half=1;const t=now(),h=(e,n)=>e>n?n+(e-n)/2:e;
+ Object.values(G.q).forEach(q=>{if(q){q.end=h(q.end,t);q.dur/=2}});
+ G.m.forEach(m=>{if(m.t>t){m.start=t-(t-m.start)/2;m.t=h(m.t,t)}m.tr/=2});
+ G.bots.forEach(b=>{if(b.up)b.up=h(b.up,b.last);const m=b.m;if(m){if(m.t1>b.last){m.t0=b.last-(b.last-m.t0)/2;m.t1=h(m.t1,b.last)}m.tr/=2}})}
+function tick(){halve();botsTick(now());scoutTick(now());raidTick(now());const t=now(),dt=Math.max(0,(t-G.last)/1000);G.last=t;RN.forEach(r=>G.res[r]+=prodRate(r)*dt);
  const q=G.q;['build','build2','build3'].forEach(x=>{const u=q[x];if(u&&u.end<=t){G.b[u.k]++;log(`🔨 ${B[u.k][0]} теперь ${G.b[u.k]} лвл`);q[x]=null}});
  if(q.tech&&q.tech.end<=t){G.tech[q.tech.k]=tl(q.tech.k)+1;log('📜 Исследование готово');q.tech=null}
  if(q.train&&q.train.end<=t){G.army[q.train.k]+=q.train.n;log(`${UI[q.train.k]} Обучено ${q.train.n}`);q.train=null}
@@ -242,7 +247,7 @@ function openSheet(o){sel=o;const sh=$('sheet');sh.style.display='block';let h,f
  if(!(o.t==='c'&&G.castle>now())){h+=UT.map(u=>`<div class="r" style="margin-top:6px"><span>${UI[u]} ${UN[u]} (${fmt(G.army[u])})</span><span style="white-space:nowrap"><input inputmode="numeric" id="n_${u}" value="" placeholder="0"> <button data-a="max" data-k="${u}">Макс</button></span></div>`).join('')}
  h+=`<div id="cap" style="margin-top:8px"></div>`;
  h+=`<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button><button data-a="send" ${G.m.length>=maxM()||busy||(o.t==='c'&&G.castle>now())?'disabled':''}>${busy?'Уже в пути':G.m.length>=maxM()?'Все марши заняты':'Отправить'}</button></div>`;sh.innerHTML=h;capInfo()}
-function capInfo(){const c=$('cap');if(!c||!sel)return;const a={};UT.forEach(u=>a[u]=Math.max(0,Math.min(G.army[u],parseInt(($('n_'+u)||{}).value)||0)));const n=a.inf+a.arc+a.cav;let t=`🚩 В марше ${Math.floor(n)} / ${marchCap()}`;if(sel.t==='r'){const take=Math.min(sel.a,loadCap(a));t+=` · 🎒 ${fmt(take)} за ${ft(take/(11*(1+.15*tl('gather'))))}`}c.textContent=t;c.style.color=n>marchCap()?'#ff9d8a':''}
+function capInfo(){const c=$('cap');if(!c||!sel)return;const a={};UT.forEach(u=>a[u]=Math.max(0,Math.min(G.army[u],parseInt(($('n_'+u)||{}).value)||0)));const n=a.inf+a.arc+a.cav;let t=`🚩 В марше ${Math.floor(n)} / ${marchCap()}`;if(sel.t==='r'){const take=Math.min(sel.a,loadCap(a));t+=` · 🎒 ${fmt(take)} за ${ft(take/(22*(1+.15*tl('gather'))))}`}c.textContent=t;c.style.color=n>marchCap()?'#ff9d8a':''}
 document.addEventListener('input',capInfo);
 function statsHTML(){return `<div class="stats"><b></b><b>⚔️ Атака</b><b>🛡️ Защита</b><b>❤️ Здоровье</b>${UT.map(u=>{const x=stat(u);return `<span>${UI[u]} ${UN[u]}</span><span>${+x.a.toFixed(1)}</span><span>${+x.d.toFixed(1)}</span><span>${Math.round(x.h)}</span>`}).join('')}<small>Каждый лвл бараков, стрельбища и конюшни: +3% к атаке, защите и грузу своего войска.<br>🗡️ живучий танк, дешёвый. 🏹 бьют больнее всех, но хилые. 🐎 крепкие во всём, но дорогие.<br>Сильны: 🏹 против 🐎, 🐎 против 🗡️, 🗡️ против 🏹 (урон ×1,6). Растят в «Наука → Войска».</small></div>`}
 function render(){$('res').innerHTML=RN.map(r=>`<span>${RI[r]} ${fmt(G.res[r])}</span>`).join('')+`<span>⚔️ ${G.m.length}/${maxM()}</span>`;
@@ -254,7 +259,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  if(a==='sub')sub=k;
  if(a==='build'&&!inQ(k)&&BQ().some(s=>!G.q[s])&&!need(k)&&can(bCost(k))){const slot=BQ().find(s=>!G.q[s]),s=bTime(k);pay(bCost(k));G.q[slot]={k,dur:s,end:now()+s*1000}}
  if(a==='tech'&&!G.q.tech&&G.b.acad>=openAt(k)&&tl(k)<(TMAX[k]||30)&&can(tCost(k))){const s=tTime(k);pay(tCost(k));G.q.tech={k,dur:s,end:now()+s*1000}}
- if(a==='train'&&!G.q.train){const n=+el.dataset.n,c=mul(UCOST[k],n);if(can(c)){pay(c);const s=n*[.6,.9,1.4][tier(k)]/(1+.1*tl('train'));G.q.train={k,n,dur:s,end:now()+s*1000}}}
+ if(a==='train'&&!G.q.train){const n=+el.dataset.n,c=mul(UCOST[k],n);if(can(c)){pay(c);const s=n*[.3,.45,.7][tier(k)]/(1+.1*tl('train'));G.q.train={k,n,dur:s,end:now()+s*1000}}}
  if(a==='speed'){const q=G.q[el.dataset.q],s=+el.dataset.s;if(q&&G.sp[s]){G.sp[s]--;q.end-=s*1000}}
  if(a==='max'){$('n_'+k).value=Math.max(0,Math.floor(Math.min(G.army[k],marchCap()-UT.filter(u=>u!==k).reduce((s,u)=>s+(parseInt($('n_'+u).value)||0),0))));capInfo()}
  if(a==='recall'){const m=G.m.find(m=>m.target===+k);if(m)recall(m);$('sheet').style.display='none'}
