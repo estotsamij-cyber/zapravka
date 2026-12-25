@@ -307,6 +307,7 @@ function tick(){halve();botsTick(now());scoutTick(now());const t=now(),dt=Math.m
  /* монстры: раз в 10 с подсыпаем по всей карте, а возле твоего замка держим не меньше 60 */
  if(t>=G.spawn||G.spawn-t>10000){const m=G.obj.filter(o=>o.t==='m'),near=m.filter(o=>dist(o,CITY)<=22).length;
   for(let i=Math.min(8,60-near);i>0;i--){const p=freeSpot(22);if(p)spawnMon(p)}
+  const close=m.filter(o=>dist(o,CITY)<=10).length;for(let i=Math.min(10,28-close);i>0;i--){const p=freeSpot(10);if(p)spawnMon(p)}
   for(let i=Math.min(4,300-m.length);i>0;i--)spawnMon();G.spawn=t+10000}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 
