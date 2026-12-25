@@ -83,12 +83,12 @@ const botPos=i=>({x:BOTS[i][1],y:BOTS[i][2]});
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function freeSpot(){for(let i=0;i<1500;i++){const x=ri(1,N-2),y=ri(1,N-2);if((T[y][x]==='g'||T[y][x]==='t')&&dist({x,y},{x:CEN,y:CEN})>2.5&&dist({x,y},CITY)>1.5&&BOTS.every((b,i)=>dist({x,y},botPos(i))>1.8)&&!G.obj.some(o=>Math.abs(o.x-x)<2&&Math.abs(o.y-y)<2))return{x,y}}return null}
 function spawnMon(near){const p=near?near:freeSpot();if(!p)return;const close=Math.max(0,1-dist(p,{x:CEN,y:CEN})/42);
- let l=Math.round(close*close*30+rnd(-4,5));if(Math.random()<.18)l=ri(1,8);if(close>.6&&Math.random()<.12)l=ri(26,35);l=Math.max(1,Math.min(35,l));
+ let l=Math.round(close*close*30+rnd(-4,5));if(Math.random()<.18)l=ri(1,8);if(close>.6&&Math.random()<.12)l=ri(26,35);if(Math.random()<.3)l=ri(10,20);l=Math.max(1,Math.min(35,l));
  const k=Object.keys(MON)[ri(0,3)];G.obj.push({id:++G.id,t:'m',k,l,x:p.x,y:p.y})}
 function spawnMine(){const p=freeSpot();if(!p)return;const close=Math.max(0,1-dist(p,{x:CEN,y:CEN})/42);const a=Math.round((80000+close*close*320000)*rnd(.85,1.15)/1000)*1000;
  G.obj.push({id:++G.id,t:'r',k:RN[ri(0,3)],a,max:a,x:p.x,y:p.y})}
 function fresh(){G={id:0,obj:[],res:{food:3000,wood:3000,iron:1500,gold:800},army:{inf:300,arc:200,cav:100},b:{hall:1,farm:1,saw:1,iron:1,gold:1,bar:1,range:1,stable:1,acad:1},tech:{},q:{build:null,tech:null,train:null},m:[],sp:{60:2,300:1,7200:0},log:[],last:now(),spawn:now()+30000,castle:0};
- G.map=2;[[31,35],[36,31],[30,31],[37,37]].forEach(([x,y],i)=>G.obj.push({id:++G.id,t:'m',k:Object.keys(MON)[i],l:i+1,x:x+OFF,y:y+OFF}));
+ G.map=2;G.mid=1;[[31,35],[36,31],[30,31],[37,37]].forEach(([x,y],i)=>G.obj.push({id:++G.id,t:'m',k:Object.keys(MON)[i],l:i+1,x:x+OFF,y:y+OFF}));
  for(let i=0;i<132;i++)spawnMine();for(let i=0;i<240;i++)spawnMon()}
 const tl=k=>G.tech[k]||0;
 const tier=u=>G.b[BOF[u]]>=15?2:G.b[BOF[u]]>=5?1:0;
@@ -476,7 +476,7 @@ cv.onwheel=e=>{Z=Math.max(22,Math.min(80,Z*(e.deltaY>0?.9:1.1)))};
 $('home').onclick=()=>{stop();center(CITY)};
 
 try{const s=localStorage.getItem(KEY);if(s)G=JSON.parse(s)}catch(e){}
-if(!G)fresh();grow();initBots();G.bots.forEach(upBot);center(CITY);nav();addEventListener('resize',size);size();tick();render();
+if(!G)fresh();grow();if(!G.mid){G.mid=1;G.obj.forEach(o=>{if(o.t==='m'&&o.l<10&&Math.random()<.35&&!G.m.some(m=>m.target===o.id))o.l=ri(10,20)})}initBots();G.bots.forEach(upBot);center(CITY);nav();addEventListener('resize',size);size();tick();render();
 setInterval(()=>{tick();render();save()},1000);
 addEventListener('pagehide',save);
 (function loop(ts=0){requestAnimationFrame(loop);const dt=Math.min(50,ts-lf);lf=ts;if(tab!=='map')return stop();
