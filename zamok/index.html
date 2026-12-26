@@ -227,6 +227,8 @@ const botCost=l=>2500*Math.pow(1.75,l-1);
 const zero=()=>({inf:0,arc:0,cav:0}),addArmy=(to,a)=>UT.forEach(u=>to[u]+=a[u]);
 const K=()=>{if(!G.king){const t=now(),mine=G.castle>t;G.king={who:mine?-1:null,until:mine?G.castle:0,army:mine?zero():null,shield:t+3e5,next:0,pay:t+36e5,edict:0,feast:0,build:0}}return G.king};
 const mine=()=>K().who===-1&&K().until>now();
+/* в свой замок можно слать без предела размера марша */
+const supplying=()=>!!sel&&sel.t==='c'&&mine();
 const who=i=>i===null?'Ничей':i===-1?'Ты':BOTS[i][0];
 const guard=()=>mine()?1.15:1;
 const feast=()=>K().feast>now()?2:1;
@@ -245,6 +247,7 @@ function kingTick(t){const k=K();
     RN.forEach(r=>G.res[r]+=Math.floor(sum/4));k.pay+=h*36e5;log(`👑 Дань королю: ${fmt(sum)} ресурсов и ускорители`)}}
   if(t>=k.until){const old=k.who;sendHome(old,k.army);Object.assign(k,{who:null,army:null,until:0,shield:t+12e4});G.castle=0;log(old===-1?'👑 Твоё правление кончилось, гарнизон вернулся домой':`👑 Власть кончилась: ${BOTS[old][0]} ушёл из замка`)}}
  if(!k.next)k.next=t+rnd(120,300)*1000;
+ if(k.who!==null&&k.who>=0){const b=G.bots[k.who],n=sumA(b.a);if(t>=(k.sup||0)&&n>2000&&!b.ms.some(m=>m.kind==='king')){k.sup=t+rnd(90,240)*1000;const a={};UT.forEach(u=>a[u]=Math.floor(b.a[u]*.5));mkMarch(b,k.who,'king',a,{x:CEN,y:CEN},t)}}
  if(t<k.next||t<k.shield)return;
  /* против тебя-короля ходят чаще и по двое */
  k.next=t+(k.who===-1?rnd(60,180):k.who===null?rnd(300,600):rnd(180,360))*1000;
@@ -256,13 +259,14 @@ function bKing(b,i,m,c){const k=K();
  if(k.who===i){addArmy(k.army,m.a);b.ms.splice(b.ms.indexOf(m),1);return}
  if(c<k.shield)return goBack(m,c);
  const def=kDef(),cl=clash(m.a,def,bStats(b),kStats()),left=healed(m.a,cl.a,0),win=sumA(def)<1||cl.win;
- if(k.who!==null)k.army=healed(def,cl.b,k.who===-1?tl('heal'):0);
+ if(k.who!==null)k.army=healed(def,cl.b,0);
  if(win){const was=k.who;b.ms.splice(b.ms.indexOf(m),1);capture(i,left,c);if(was===-1)log(`💀 ${BOTS[i][0]} выбил тебя из замка`);return}
  if(k.who===-1)log(`🛡️ Замок устоял против: ${BOTS[i][0]}`);m.a=left;return goBack(m,c)}
 /* твой отряд дошёл до замка */
 function myKing(m){const k=K(),gone=()=>G.m.splice(G.m.indexOf(m),1);
  if(mine()){addArmy(k.army,m.army);gone();log('🛡️ Подкрепление встало в замке');return true}
- const def=kDef(),c=clash(m.army,def,myStats(),kStats()),left=healed(m.army,c.a,tl('heal')),lost=Math.round(sumA(m.army)-sumA(left)),win=sumA(def)<1||c.win;
+ if(m.sup){log('Замок уже не твой, подкрепление идёт домой');return false}
+ const def=kDef(),c=clash(m.army,def,myStats(),kStats()),left=healed(m.army,c.a,0),lost=Math.round(sumA(m.army)-sumA(left)),win=sumA(def)<1||c.win;
  if(k.who!==null)k.army=healed(def,c.b,0);m.army=left;
  if(!win){log(`💀 Замок не взят (${who(k.who)}). Потеряно ${fmt(lost)}`);return false}
  gone();capture(-1,left,m.t);log(`⚔️ Штурм удался, потеряно ${fmt(lost)}`);return true}
@@ -270,7 +274,7 @@ function kingHTML(){const k=K(),a=kDef();let h='<b>🏰 Главный замо�
  h+=k.who===null?'<small>Ничей. Захвати на 1–5 дней</small>':`<small>Король: <b>${who(k.who)}</b> · ещё ${ft((k.until-now())/1000)}</small>`;
  h+='<br>'+UT.map(u=>`${UI[u]} ${fmt(a[u])}`).join(' · ');
  h+='<br><small>Королю: 🏭 производство +50% · 💰 каждый час 2% со складов всех лордов и ⚡ ускорители · ⚔️ атака и защита +15% · 🚩 +1 марш · 📜 указ раз в сутки. Зато все идут отбивать.</small>';
- if(mine()){const t=now(),wait=k.edict>t;h+=`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px">${[['feast','🍗 Пир: добыча ×2 на час'],['build','🔨 Стройка века на час'],['peace','🕊️ Мир на час']].map(([e,n])=>`<button data-a="edict" data-k="${e}" ${wait?'disabled':''}>${n}</button>`).join('')}</div>${wait?`<small>Следующий указ через ${ft((k.edict-t)/1000)}</small><br>`:''}<button data-a="leave" style="margin-top:8px" ${sumA(a)<1?'disabled':''}>↩️ Забрать гарнизон и уйти</button><br><small>Ниже можно слать подкрепление.</small>`}
+ if(mine()){const t=now(),wait=k.edict>t;h+=`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px">${[['feast','🍗 Пир: добыча ×2 на час'],['build','🔨 Стройка века на час'],['peace','🕊️ Мир на час']].map(([e,n])=>`<button data-a="edict" data-k="${e}" ${wait?'disabled':''}>${n}</button>`).join('')}</div>${wait?`<small>Следующий указ через ${ft((k.edict-t)/1000)}</small><br>`:''}<button data-a="leave" style="margin-top:8px" ${sumA(a)<1?'disabled':''}>↩️ Забрать гарнизон и уйти</button><br><small>Ниже докидывай войска в замок, без ограничения по размеру марша. В боях за замок у всех пропадает половина павших, лекари не помогают.</small>`}
  return h}
 function edict(e){const k=K(),t=now();if(!mine()||k.edict>t)return;k.edict=t+864e5;
  if(e==='peace'){G.pwar=Math.max(G.pwar||0,t+36e5);log('🕊️ Указ о мире: час никто не пойдёт на твой город')}else{k[e]=t+36e5;log(e==='feast'?'🍗 Пир! Производство и добыча ×2 на час':'🔨 Стройка века: новые стройки на 50% быстрее, час')}}
@@ -282,7 +286,7 @@ function upBot(b,i){if(b.v===2)return;const l=b.l,o={l,v:2,res:b.res||2000,a:bot
  Object.keys(b).forEach(k=>delete b[k]);Object.assign(b,o)}
 function bGrow(b,c,dt){const inc=12*b.l*Math.pow(1.08,b.l)*b.pow*dt*(G.king&&G.king.who>=0&&G.bots[G.king.who]===b?1.5:1);b.res+=inc*.55;b.fund+=inc*.45;
  /* обучение войск */
- const tot=sumA(b.a)+b.ms.reduce((s,m)=>s+sumA(m.a),0),room=(b.cap||800*b.l)-tot;
+ const tot=sumA(b.a)+b.ms.reduce((s,m)=>s+sumA(m.a),0)+(G.king&&G.king.who>=0&&G.bots[G.king.who]===b?sumA(G.king.army):0),room=(b.cap||800*b.l)-tot;
  if(b.fund>=600&&room>0){const u=UT[ri(0,2)],one=Object.values(UCOST[u]).reduce((x,y)=>x+y,0),n=Math.min(room,Math.floor(b.fund/one));b.a[u]+=n;b.fund-=n*one}else if(room<=0){b.res+=b.fund;b.fund=0}
  if(b.up&&b.up<=c){b.l++;b.up=0}
  if(b.bup&&b.bup.t<=c){b.bld[b.bup.k]++;b.bup=null}
@@ -433,16 +437,16 @@ function openSheet(o){sel=o;const sh=$('sheet');sh.style.display='block';let h,f
  else if(o.t==='c')h=kingHTML();
  else{foe=monArmy(o.k,o.l);h=`<b>${MON[o.k].e} ${MON[o.k].n}, ${o.l} лвл</b>`;const lv=monLv(o.k,o.l);h+=UT.map(u=>`<br>${UI[u]} ${UN[u]} <b>${lv[u]} ур.</b> × ${fmt(foe[u])}`).join('')+'<br>'+powChip(foePow(foe,lv))}
  const tid=o.t==='c'?0:o.id,mm=G.m.find(m=>m.target===tid),busy=!!mm;
- if(mm){const S={go:'идёт сюда',gather:'собирает',back:'возвращается'};sh.innerHTML=h+`<br><br>Твой отряд ${S[mm.st]}: ${UT.map(u=>UI[u]+fmt(mm.army[u])).join(' ')}<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button>${mm.st==='back'?'':`<button data-a="recall" data-k="${tid}">↩️ Вернуть в город</button>`}</div>`;return}
+ if(mm&&!(o.t==='c'&&mine())){const S={go:'идёт сюда',gather:'собирает',back:'возвращается'};sh.innerHTML=h+`<br><br>Твой отряд ${S[mm.st]}: ${UT.map(u=>UI[u]+fmt(mm.army[u])).join(' ')}<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button>${mm.st==='back'?'':`<button data-a="recall" data-k="${tid}">↩️ Вернуть в город</button>`}</div>`;return}
  if(o.t==='m'){const tot=lootTot(o.l);h+=`<br><small>Добыча ≈</small><br>${RN.map(x=>`<span class="chip">${RI[x]} ${fmt(tot*(x===MON[o.k].fav?.55:.15)*(1+.08*tl('loot')))}</span>`).join('')}`;if(o.l>=12)h+=`<br><small>⚡ 1м или 5м: шанс 35% · 🎁 2ч: шанс ${10+tl('luck')}%</small>`}
  h+=`<br><small>Дорога ${ft(travel(o))}</small>`;
  {h+=UT.map(u=>`<div class="r" style="margin-top:6px"><span>${UI[u]} ${UN[u]} (${fmt(G.army[u])})</span><span style="white-space:nowrap"><input inputmode="numeric" autocomplete="off" id="n_${u}" value="" placeholder="0"> <button data-a="max" data-k="${u}">Макс</button></span></div>`).join('')}
  if(!(o.t==='c'&&mine())&&(o.t!=='r'||diggers(o.id).length))h+=`<button data-a="best" style="margin-top:9px;width:100%">🧮 Оптимальный отряд</button><div id="bestmsg" style="margin-top:6px;color:#ffe08a"></div>`;
  h+=`<div id="cap" style="margin-top:8px"></div>`;
- h+=`<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button><button data-a="send" ${G.m.length>=maxM()||busy?'disabled':''}>${busy?'Уже в пути':G.m.length>=maxM()?'Все марши заняты':'Отправить'}</button></div>`;sh.innerHTML=h;capInfo()}
+ h+=`<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button><button data-a="send" ${G.m.length>=maxM()||busy&&!(o.t==='c'&&mine())?'disabled':''}>${busy&&!(o.t==='c'&&mine())?'Уже в пути':G.m.length>=maxM()?'Все марши заняты':o.t==='c'&&mine()?'Усилить замок':'Отправить'}</button></div>`;sh.innerHTML=h;capInfo()}
 /* калькулятор: прогоняет бой тем же движком для разных составов и берёт самый дешёвый по потерям */
 function foeSim(o){
- if(o.t==='c')return a=>{const d=kDef(),c=clash(a,d,myStats(),kStats()),back=healed(a,c.a,tl('heal'));return{win:sumA(d)<1||c.win,lost:Math.round(sumA(a)-sumA(back))}};
+ if(o.t==='c')return a=>{const d=kDef(),c=clash(a,d,myStats(),kStats()),back=healed(a,c.a,0);return{win:sumA(d)<1||c.win,lost:Math.round(sumA(a)-sumA(back))}};
  if(o.t==='m'){const foe=monArmy(o.k,o.l),lv=monLv(o.k,o.l);return a=>{const x=fight(a,foe,lv);return{win:x.win,lost:x.lost}}}
  let list;if(o.t==='b'){const r=intel('c'+o.i);if(!r||r.pow===undefined)return 'Сначала разведай замок';list=[[r.army,bStats(G.bots[o.i])]]}
  else{const d=diggers(o.id);if(!d.length)return null;const r=intel('m'+o.id);if(!r||!d.every(x=>r.who&&r.who[x.i]))return 'Сначала разведай шахту';list=d.map(x=>[r.who[x.i].a,bStats(x.b)])}
@@ -458,7 +462,7 @@ function bestArmy(o){const sim=foeSim(o);if(typeof sim!=='function')return sim;c
  const n=sumA(best.a),f=UT.map(u=>best.a[u]/n),lim=best.lost*1.1+2;let lo=0,hi=n,res=best;
  while(hi-lo>10){const mid=Math.floor((lo+hi)/2),a=make(f,mid),x=sumA(a)>0&&sim(a);if(x&&x.win&&x.lost<=lim){hi=mid;res={a,lost:x.lost}}else lo=mid}
  return res}
-function capInfo(){const c=$('cap');if(!c||!sel)return;const a={};UT.forEach(u=>a[u]=Math.max(0,Math.min(G.army[u],parseInt(($('n_'+u)||{}).value)||0)));const n=a.inf+a.arc+a.cav;let t=`🚩 В марше ${Math.floor(n)} / ${marchCap()} · 💪 ${fmt(myPow(a))}`;if(sel.t==='r'){const take=Math.min(sel.a,loadCap(a));t+=` · 🎒 ${fmt(take)} за ${ft(take/(22*(1+.15*tl('gather'))))}`}c.textContent=t;c.style.color=n>marchCap()?'#ff9d8a':''}
+function capInfo(){const c=$('cap');if(!c||!sel)return;const a={};UT.forEach(u=>a[u]=Math.max(0,Math.min(G.army[u],parseInt(($('n_'+u)||{}).value)||0)));const n=a.inf+a.arc+a.cav;const sup=supplying();let t=sup?`🛡️ В замок ${fmt(n)} · 💪 ${fmt(myPow(a))}`:`🚩 В марше ${Math.floor(n)} / ${marchCap()} · 💪 ${fmt(myPow(a))}`;if(sel.t==='r'){const take=Math.min(sel.a,loadCap(a));t+=` · 🎒 ${fmt(take)} за ${ft(take/(22*(1+.15*tl('gather'))))}`}c.textContent=t;c.style.color=!sup&&n>marchCap()?'#ff9d8a':''}
 document.addEventListener('input',capInfo);
 function statsHTML(){return `<div class="stats"><b></b><b>⚔️ Атака</b><b>🛡️ Защита</b><b>❤️ Здоровье</b>${UT.map(u=>{const x=stat(u);return `<span>${UI[u]} ${UN[u]}</span><span>${+x.a.toFixed(1)}</span><span>${+x.d.toFixed(1)}</span><span>${Math.round(x.h)}</span>`}).join('')}<small>💪 Сила всей армии дома: <b>${fmt(myPow(G.army))}</b></small><small>Каждый лвл бараков, стрельбища и конюшни: +3% к атаке, защите и грузу своего войска.<br>🗡️ живучий танк, дешёвый. 🏹 бьют больнее всех, но хилые. 🐎 крепкие во всём, но дорогие.<br>Сильны: 🏹 против 🐎, 🐎 против 🗡️, 🗡️ против 🏹 (урон ×1,6). Растят в «Наука → Войска».</small></div>`}
 function render(){$('res').innerHTML=RN.map(r=>`<span>${RI[r]} ${fmt(G.res[r])}</span>`).join('')+`<span>⚔️ ${G.m.length}/${maxM()}</span>`;
@@ -472,7 +476,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  if(a==='tech'&&!inT(k)&&TQ().some(s=>!G.q[s])&&G.b.acad>=openAt(k)&&tl(k)<(TMAX[k]||30)&&can(tCost(k))){const s=tTime(k);pay(tCost(k));G.q[TQ().find(x=>!G.q[x])]={k,dur:s,end:now()+s*1000}}
  if(a==='train'&&!G.q['train_'+k]){const n=+el.dataset.n,c=mul(UCOST[k],n);if(can(c)){pay(c);const s=n*[.3,.45,.7][tier(k)]/(1+.1*tl('train'));G.q['train_'+k]={k,n,dur:s,end:now()+s*1000}}}
  if(a==='speed'){const q=G.q[el.dataset.q],s=+el.dataset.s;if(q&&G.sp[s]){G.sp[s]--;q.end-=s*1000}}
- if(a==='max'){$('n_'+k).value=Math.max(0,Math.floor(Math.min(G.army[k],marchCap()-UT.filter(u=>u!==k).reduce((s,u)=>s+(parseInt($('n_'+u).value)||0),0))));capInfo()}
+ if(a==='max'&&!supplying()){$('n_'+k).value=Math.max(0,Math.floor(Math.min(G.army[k],marchCap()-UT.filter(u=>u!==k).reduce((s,u)=>s+(parseInt($('n_'+u).value)||0),0))))}
+ if(a==='max'&&supplying())$('n_'+k).value=Math.floor(G.army[k]);
+ if(a==='max')capInfo();
  if(a==='best'){const x=bestArmy(sel),m=$('bestmsg');if(!x||typeof x==='string'){m.textContent=x||'Тут драться не с кем'}else{UT.forEach(u=>{const e=$('n_'+u);if(e)e.value=x.a[u]||''});m.textContent=`Победа, потери ≈ ${fmt(x.lost)} из ${fmt(sumA(x.a))}`;capInfo()}}
  if(a==='recall'){const m=G.m.find(m=>m.target===+k);if(m)recall(m);$('sheet').style.display='none'}
  if(a==='scout'){sendScout(k);reopen()}
@@ -487,7 +493,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  if(a==='ptype'&&prem()){flt().off[k]=!flt().off[k];premSheet()}
  if(a==='pall'){G.flt={off:{},min:1,max:35};premSheet()}
  if(a==='send'&&G.m.length<maxM()){const army={};UT.forEach(u=>army[u]=Math.max(0,Math.min(Math.floor(G.army[u]),parseInt($('n_'+u).value)||0)));
-  if(army.inf+army.arc+army.cav<1)log('Некого отправлять');else if(army.inf+army.arc+army.cav>marchCap())log(`Максимум в марше ${marchCap()}. Убавь бойцов`);else{UT.forEach(u=>G.army[u]-=army[u]);const tr=travel(sel);G.m.push({target:sel.t==='c'?0:sel.id,x:sel.x,y:sel.y,army,tr,st:'go',start:now(),t:now()+tr*1000});$('sheet').style.display='none'}}
+  if(army.inf+army.arc+army.cav<1)log('Некого отправлять');else if(!supplying()&&army.inf+army.arc+army.cav>marchCap())log(`Максимум в марше ${marchCap()}. Убавь бойцов`);else{UT.forEach(u=>G.army[u]-=army[u]);const tr=travel(sel);G.m.push({target:sel.t==='c'?0:sel.id,x:sel.x,y:sel.y,army,tr,sup:supplying(),st:'go',start:now(),t:now()+tr*1000});$('sheet').style.display='none'}}
  if(a==='reset'&&el.textContent!=='Точно всё стереть?'){el.textContent='Точно всё стереть?';return}
  if(a==='reset'){fresh();initBots();center(CITY)}
  tick();save();$('panel')._h=null;render()});
