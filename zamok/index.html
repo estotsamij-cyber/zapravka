@@ -120,8 +120,9 @@ function monLv(k,l){const o={};[...UT].sort((a,b)=>MON[k].mix[UT.indexOf(b)]-MON
 const lvMul=n=>1+(n-1)*.03;
 const BASE={inf:{a:8,d:12,h:120},arc:{a:14,d:8,h:80},cav:{a:12,d:11,h:105}};
 const stat=u=>{const m=[1,1.6,2.5][tier(u)]*(1+.03*(G.b[BOF[u]]-1));return{a:BASE[u].a*m*(1+.08*tl('atk_'+u)),d:BASE[u].d*m*(1+.08*tl('def_'+u)),h:BASE[u].h*(1+.08*tl('hp_'+u))}};
+/* как в Evony (по разбору фанатов): атака × контр × атака/(атака+защита) / ХП; двойка держит прежний темп боя */
 function clash(a0,b0,sa,sb){const a={...a0},b={...b0},sum=o=>o.inf+o.arc+o.cav,start=sum(a);
- for(let r=0;r<60&&sum(a)>=1&&sum(b)>=1&&sum(a)>start*.1;r++){const hit=(x,y,X,Y)=>{const s=sum(y),out={inf:0,arc:0,cav:0};UT.forEach(j=>{let d=0;UT.forEach(i=>d+=x[i]*X[i].a*(BEATS[i]===j?1.6:1));out[j]=d*(y[j]/s)/(Y[j].d*Y[j].h/10)});return out};
+ for(let r=0;r<60&&sum(a)>=1&&sum(b)>=1&&sum(a)>start*.1;r++){const hit=(x,y,X,Y)=>{const s=sum(y),out={inf:0,arc:0,cav:0};UT.forEach(j=>{let d=0;UT.forEach(i=>d+=x[i]*X[i].a*(BEATS[i]===j?1.6:1)*2*X[i].a/(X[i].a+Y[j].d)/Y[j].h);out[j]=d*(y[j]/s)});return out};
   const lb=hit(a,b,sa,sb),la=hit(b,a,sb,sa);UT.forEach(u=>{a[u]=Math.max(0,a[u]-la[u]);b[u]=Math.max(0,b[u]-lb[u])})}
  return{win:sum(b)<1,a,b}}
 const myStats=()=>({inf:stat('inf'),arc:stat('arc'),cav:stat('cav')});
