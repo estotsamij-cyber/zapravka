@@ -640,7 +640,10 @@ cv.onwheel=e=>{Z=Math.max(22,Math.min(80,Z*(e.deltaY>0?.9:1.1)))};
 $('home').onclick=()=>{stop();center(CITY)};
 
 try{const s=localStorage.getItem(KEY);if(s)G=JSON.parse(s)}catch(e){}
-if(!G)fresh();grow();if(!G.hi){G.hi=1;G.obj.forEach(o=>{if(o.t==='m'&&o.l<22&&Math.random()<.25&&!G.m.some(m=>m.target===o.id))o.l=ri(22,35)})}if(!G.mid){G.mid=1;G.obj.forEach(o=>{if(o.t==='m'&&o.l<10&&Math.random()<.35&&!G.m.some(m=>m.target===o.id))o.l=ri(10,20)})}initBots();G.bots.forEach(upBot);center(CITY);nav();addEventListener('resize',size);size();tick();render();
+if(!G)fresh();grow();
+// разовый подарок: по 1 млрд ресурсов и по 20к ускорителей каждого вида
+if(!G.gift1){G.gift1=1;RN.forEach(r=>G.res[r]=(G.res[r]||0)+1e9);[60,300,7200].forEach(k=>G.sp[k]=(G.sp[k]||0)+2e4)}
+if(!G.hi){G.hi=1;G.obj.forEach(o=>{if(o.t==='m'&&o.l<22&&Math.random()<.25&&!G.m.some(m=>m.target===o.id))o.l=ri(22,35)})}if(!G.mid){G.mid=1;G.obj.forEach(o=>{if(o.t==='m'&&o.l<10&&Math.random()<.35&&!G.m.some(m=>m.target===o.id))o.l=ri(10,20)})}initBots();G.bots.forEach(upBot);center(CITY);nav();addEventListener('resize',size);size();tick();render();
 setInterval(()=>{tick();render();save()},1000);
 addEventListener('pagehide',save);
 (function loop(ts=0){requestAnimationFrame(loop);const dt=Math.min(50,ts-lf);lf=ts;if(tab!=='map')return stop();
