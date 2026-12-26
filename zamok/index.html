@@ -63,7 +63,7 @@ const BQ=()=>['build','build2','build3'].slice(0,1+tl('queue')),inQ=k=>BQ().some
 const openAt=k=>k==='queue'||k==='rqueue'?[10,20][Math.min(1,tl(k))]:k==='scouts'?[3,6,10,15][Math.min(3,tl(k))]:k==='march3'?[5,10,20][Math.min(2,tl(k))]:(OPEN[k]||1),maxM=()=>2+tl('march3')+(mine()?1:0),marchCap=()=>Math.round(1000*Math.pow(1.2,tl('size')));
 const MON={horse:{e:'🐎',n:'Кони',mix:[.2,.13,.67],fav:'food',col:'#b5651d'},zebra:{e:'🦓',n:'Зебры',mix:[.4,.1,.5],fav:'iron',col:'#666'},turtle:{e:'🐢',n:'Черепахи',mix:[.7,.15,.15],fav:'wood',col:'#2e7d32'},cat:{e:'🐈',n:'Коты',mix:[.15,.7,.15],fav:'gold',col:'#8e44ad'}};
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),now=()=>Date.now();
-const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'м':n>=1e4?(n/1e3).toFixed(1)+'к':String(Math.floor(n));
+const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+'ккк':n>=1e6?(n/1e6).toFixed(1)+'м':n>=1e4?(n/1e3).toFixed(1)+'к':String(Math.floor(n));
 const ft=s=>{s=Math.max(0,Math.ceil(s));const h=s/3600|0,m=s%3600/60|0;return (h?h+'ч ':'')+(h||m?m+'м ':'')+(s%60)+'с'};
 let G,tab='map',sel=null,sub='troop';
 
@@ -92,7 +92,7 @@ function spawnMon(near){const p=near?near:freeSpot();if(!p)return;const close=Ma
  const k=Object.keys(MON)[ri(0,3)];G.obj.push({id:++G.id,t:'m',k,l,x:p.x,y:p.y})}
 function spawnMine(){const p=freeSpot();if(!p)return;const close=Math.max(0,1-dist(p,{x:CEN,y:CEN})/42);const a=Math.round((80000+close*close*320000)*rnd(.85,1.15)/1000)*1000;
  G.obj.push({id:++G.id,t:'r',k:RN[ri(0,3)],a,max:a,x:p.x,y:p.y})}
-function fresh(){G={gift1:1,gift2:1,id:0,obj:[],res:{food:3000,wood:3000,iron:1500,gold:800},army:{inf:300,arc:200,cav:100},b:{hall:1,farm:1,saw:1,iron:1,gold:1,bar:1,range:1,stable:1,acad:1},tech:{},q:{build:null,tech:null},m:[],sp:{60:2,300:1,7200:0},log:[],last:now(),spawn:now()+30000,castle:0};
+function fresh(){G={gift1:1,gift2:1,gift3:1,id:0,obj:[],res:{food:3000,wood:3000,iron:1500,gold:800},army:{inf:300,arc:200,cav:100},b:{hall:1,farm:1,saw:1,iron:1,gold:1,bar:1,range:1,stable:1,acad:1},tech:{},q:{build:null,tech:null},m:[],sp:{60:2,300:1,7200:0},log:[],last:now(),spawn:now()+30000,castle:0};
  G.map=3;G.mid=1;[[31,35],[36,31],[30,31],[37,37]].forEach(([x,y],i)=>G.obj.push({id:++G.id,t:'m',k:Object.keys(MON)[i],l:i+1,x:x+OFF,y:y+OFF}));
  for(let i=0;i<MINES;i++)spawnMine();for(let i=0;i<MONS;i++)spawnMon()}
 const tl=k=>G.tech[k]||0;
@@ -645,6 +645,8 @@ if(!G)fresh();grow();
 if(!G.gift1){G.gift1=1;RN.forEach(r=>G.res[r]=(G.res[r]||0)+1e9);[60,300,7200].forEach(k=>G.sp[k]=(G.sp[k]||0)+2e4)}
 // второй разовый: по 10 млрд ресурсов (на проверку перед новой игрой)
 if(!G.gift2){G.gift2=1;RN.forEach(r=>G.res[r]=(G.res[r]||0)+1e10)}
+// третий разовый: по 100 млрд («ещё не хватает»)
+if(!G.gift3){G.gift3=1;RN.forEach(r=>G.res[r]=(G.res[r]||0)+1e11)}
 if(!G.hi){G.hi=1;G.obj.forEach(o=>{if(o.t==='m'&&o.l<22&&Math.random()<.25&&!G.m.some(m=>m.target===o.id))o.l=ri(22,35)})}if(!G.mid){G.mid=1;G.obj.forEach(o=>{if(o.t==='m'&&o.l<10&&Math.random()<.35&&!G.m.some(m=>m.target===o.id))o.l=ri(10,20)})}initBots();G.bots.forEach(upBot);center(CITY);nav();addEventListener('resize',size);size();tick();render();
 setInterval(()=>{tick();render();save()},1000);
 addEventListener('pagehide',save);
