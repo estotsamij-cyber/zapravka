@@ -247,7 +247,7 @@ function kingTick(t){const k=K();
     RN.forEach(r=>G.res[r]+=Math.floor(sum/4));k.pay+=h*36e5;log(`👑 Дань королю: ${fmt(sum)} ресурсов и ускорители`)}}
   if(t>=k.until){const old=k.who;sendHome(old,k.army);Object.assign(k,{who:null,army:null,until:0,shield:t+12e4});G.castle=0;log(old===-1?'👑 Твоё правление кончилось, гарнизон вернулся домой':`👑 Власть кончилась: ${BOTS[old][0]} ушёл из замка`)}}
  if(!k.next)k.next=t+rnd(120,300)*1000;
- if(k.who!==null&&k.who>=0){const b=G.bots[k.who],n=sumA(b.a);if(t>=(k.sup||0)&&n>2000&&!b.ms.some(m=>m.kind==='king')){k.sup=t+rnd(90,240)*1000;const a={};UT.forEach(u=>a[u]=Math.floor(b.a[u]*.5));mkMarch(b,k.who,'king',a,{x:CEN,y:CEN},t)}}
+ if(k.who!==null&&k.who>=0&&t>=(k.sup||0)){k.sup=t+5000;bSupply(k.who,t)}
  if(t<k.next||t<k.shield)return;
  /* против тебя-короля ходят чаще и по двое */
  k.next=t+(k.who===-1?rnd(60,180):k.who===null?rnd(300,600):rnd(180,360))*1000;
@@ -255,8 +255,24 @@ function kingTick(t){const k=K();
   .map(i=>{const b=G.bots[i],n=sumA(b.a),part=Math.min(n*.75,Math.max(bcap(b)*2,30000))/n,a={};UT.forEach(u=>a[u]=Math.floor(b.a[u]*part));return{i,a,p:botPow(b,a)}}).sort((x,y)=>y.p-x.p).slice(0,6);
  for(let n=k.who===-1?2:1;n>0&&free.length;n--){const{i,a}=free.splice(ri(0,free.length-1),1)[0];mkMarch(G.bots[i],i,'king',a,{x:CEN,y:CEN},t);
   if(k.who===-1)log(`🚨 ${BOTS[i][0]} идёт отбивать замок: ${fmt(sumA(a))} бойцов!`)}}
+/* бот-король думает: докидывает только сколько нужно, чтобы отбиться, не оголяет дом и не кормит безнадёжный бой */
+function bSupply(i,t){const k=K(),b=G.bots[i];if(b.ms.some(m=>m.sup))return;
+ const coming=to=>G.bots.flatMap((e,j)=>j===i?[]:e.ms.filter(m=>m.st==='go'&&to(m)).map(m=>({m,p:botPow(e,m.a)})));
+ const atk=coming(m=>m.kind==='king'),mineGo=G.m.filter(m=>m.target===0&&m.st==='go');
+ const threat=Math.max(0,...atk.map(x=>x.p),...mineGo.map(m=>myPow(m.army))),have=botPow(b,k.army),n=sumA(b.a);if(n<500)return;
+ /* дома оставляем треть, а если идут на его город, то всё */
+ if(coming(m=>m.kind==='city'&&m.tgt===i).length)return;
+ const free=Math.floor(n*.67),per=botPow(b,b.a)/n;
+ /* без угрозы держит в замке обычный гарнизон, при угрозе с запасом 30% */
+ const need=threat?Math.ceil((threat*1.3-have)/per):40000-sumA(k.army);if(need<1000)return;
+ if(threat&&have+free*per<threat*.8)return;
+ const send=Math.min(need,free),a={};if(send<500)return;UT.forEach(u=>a[u]=Math.floor(b.a[u]*send/n));
+ const m=mkMarch(b,i,'king',a,{x:CEN,y:CEN},t,{sup:true});
+ /* не успевает к удару, значит и не выходит */
+ if(atk.length&&m.t1>Math.max(...atk.map(x=>x.m.t1))){UT.forEach(u=>b.a[u]+=a[u]);b.ms.splice(b.ms.indexOf(m),1)}}
 function bKing(b,i,m,c){const k=K();
  if(k.who===i){addArmy(k.army,m.a);b.ms.splice(b.ms.indexOf(m),1);return}
+ if(m.sup)return goBack(m,c);
  if(c<k.shield)return goBack(m,c);
  const def=kDef(),cl=clash(m.a,def,bStats(b),kStats()),left=healed(m.a,cl.a,0),win=sumA(def)<1||cl.win;
  if(k.who!==null)k.army=healed(def,cl.b,0);
