@@ -38,7 +38,7 @@ input{background:#0008;border:1px solid #e6c47a55;border-radius:11px}
 #nav button i{display:block;font-style:normal;font-size:21px}
 #nav button.on{background:linear-gradient(#d9a84a66,#8a5f1f66);color:#fff;box-shadow:inset 0 0 0 1px #ffe0a066}
 button.off{background:#0006;border-color:#e6c47a40;color:#cdbd9d}
-#res{flex-wrap:nowrap;gap:3px;padding:7px 4px}#res span{white-space:nowrap;padding:3px 6px;font-size:12px}
+#res{flex-wrap:nowrap;gap:3px;padding:7px 4px}#res span{white-space:nowrap;padding:3px 5px;font-size:var(--rf,12px)}
 input::placeholder{color:currentColor;opacity:.75}.stats{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.1fr;gap:6px 4px;font-size:12px;background:#0006;border:1px solid #fff2;border-radius:12px;padding:10px;margin-bottom:10px;text-align:center}.stats span:nth-of-type(4n+1){text-align:left}.stats small{grid-column:1/-1;opacity:.7;text-align:left}#home,#prem{position:absolute;font-size:11px;padding:5px 9px;border-radius:9px}
 #prem{left:8px;top:8px}
 #toast{top:44px}
@@ -481,7 +481,9 @@ function bestArmy(o){const sim=foeSim(o);if(typeof sim!=='function')return sim;c
 function capInfo(){const c=$('cap');if(!c||!sel)return;const a={};UT.forEach(u=>a[u]=Math.max(0,Math.min(G.army[u],parseInt(($('n_'+u)||{}).value)||0)));const n=a.inf+a.arc+a.cav;const sup=supplying();let t=sup?`🛡️ В замок ${fmt(n)} · 💪 ${fmt(myPow(a))}`:`🚩 В марше ${Math.floor(n)} / ${marchCap()} · 💪 ${fmt(myPow(a))}`;if(sel.t==='r'){const take=Math.min(sel.a,loadCap(a));t+=` · 🎒 ${fmt(take)} за ${ft(take/(22*(1+.15*tl('gather'))))}`}c.textContent=t;c.style.color=!sup&&n>marchCap()?'#ff9d8a':''}
 document.addEventListener('input',capInfo);
 function statsHTML(){return `<div class="stats"><b></b><b>⚔️ Атака</b><b>🛡️ Защита</b><b>❤️ Здоровье</b>${UT.map(u=>{const x=stat(u);return `<span>${UI[u]} ${UN[u]}</span><span>${+x.a.toFixed(1)}</span><span>${+x.d.toFixed(1)}</span><span>${Math.round(x.h)}</span>`}).join('')}<small>💪 Сила всей армии дома: <b>${fmt(myPow(G.army))}</b></small><small>Каждый лвл бараков, стрельбища и конюшни: +3% к атаке, защите и грузу своего войска.<br>🗡️ живучий танк, дешёвый. 🏹 бьют больнее всех, но хилые. 🐎 крепкие во всём, но дорогие.<br>Сильны: 🏹 против 🐎, 🐎 против 🗡️, 🗡️ против 🏹 (урон ×1,6). Растят в «Наука → Войска».</small></div>`}
-function render(){$('res').innerHTML=RN.map(r=>`<span>${RI[r]} ${fmt(G.res[r])}</span>`).join('')+`<span>⚔️ ${G.m.length}/${maxM()}</span>`;
+// панель ресурсов всегда влезает в экран
+function fitRes(){const e=$('res');let f=12;e.style.setProperty('--rf',f+'px');while(f>8&&e.scrollWidth>e.clientWidth){f-=.5;e.style.setProperty('--rf',f+'px')}}
+function render(){$('res').innerHTML=RN.map(r=>`<span>${RI[r]} ${fmt(G.res[r])}</span>`).join('')+`<span>⚔️ ${G.m.length}/${maxM()}</span>`;fitRes();
  const p=$('panel');p.style.display=tab==='map'?'none':'block';if(tab!=='map'&&BG){if(cv.clientWidth!==W||cv.clientHeight!==H)size();draw()}$('home').style.display=$('prem').style.display=tab==='map'?'':'none';
  if(tab!=='map'){const h={city:cityHTML,tech:techHTML,army:()=>statsHTML()+armyHTML(),march:marchHTML}[tab]();if(p._h!==h){p._h=h;p.innerHTML=h}}}
 function nav(){$('nav').innerHTML=[['map','🗺️ Карта'],['city','🏛️ Город'],['tech','🔭 Наука'],['army','⚔️ Армия'],['march','🚩 Марши']].map(([k,n])=>`<button data-a="tab" data-k="${k}" class="${tab===k?'on':''}"><i>${n.split(' ')[0]}</i>${n.split(' ')[1]}</button>`).join('')}
