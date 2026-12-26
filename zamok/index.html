@@ -302,7 +302,7 @@ function upBot(b,i){if(b.v===2)return;const l=b.l,o={l,v:2,res:b.res||2000,a:bot
  Object.keys(b).forEach(k=>delete b[k]);Object.assign(b,o)}
 function bGrow(b,c,dt){const inc=12*b.l*Math.pow(1.08,b.l)*b.pow*dt*(G.king&&G.king.who>=0&&G.bots[G.king.who]===b?1.5:1);b.res+=inc*.55;b.fund+=inc*.45;
  /* обучение войск */
- const tot=sumA(b.a)+b.ms.reduce((s,m)=>s+sumA(m.a),0)+(G.king&&G.king.who>=0&&G.bots[G.king.who]===b?sumA(G.king.army):0),room=(b.cap||800*b.l)-tot;
+ const tot=sumA(b.a)+b.ms.reduce((s,m)=>s+sumA(m.a),0)+(G.king&&G.king.who>=0&&G.bots[G.king.who]===b?sumA(G.king.army):0),room=Math.max(b.cap||0,800*b.l)-tot;
  if(b.fund>=600&&room>0){const u=UT[ri(0,2)],one=Object.values(UCOST[u]).reduce((x,y)=>x+y,0),n=Math.min(room,Math.floor(b.fund/one));b.a[u]+=n;b.fund-=n*one}else if(room<=0){b.res+=b.fund;b.fund=0}
  if(b.up&&b.up<=c){b.l++;b.up=0}
  if(b.bup&&b.bup.t<=c){b.bld[b.bup.k]++;b.bup=null}
