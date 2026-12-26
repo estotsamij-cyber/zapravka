@@ -48,7 +48,7 @@ input::placeholder{color:currentColor;opacity:.75}.stats{display:grid;grid-templ
 <div id="nav"></div>
 <script>
 'use strict';
-const N=84,OFF=18,CEN=24+OFF,KEY='zamok_v1';
+const N=132,EXT=24,OFF=18+EXT,CEN=24+OFF,KEY='zamok_v1';
 const RN=['food','wood','iron','gold'],RI={food:'🌾',wood:'🪵',iron:'⛓️',gold:'💰'};
 const UT=['inf','arc','cav'],UI={inf:'🗡️',arc:'🏹',cav:'🐎'},UN={inf:'Пехота',arc:'Лучники',cav:'Конница'};
 const TIER={inf:['Мужики в балахонах','Щитоносцы','Латники'],arc:['Охотники','Стрелки','Королевские лучники'],cav:['Всадники на клячах','Конные воины','Рыцари']};
@@ -76,7 +76,7 @@ const CITY={x:34+OFF,y:34+OFF};
 for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){T[CEN+dy][CEN+dx]='g';T[CITY.y+dy][CITY.x+dx]='g'}
 
 /* боты-соседи: места подальше от воды */
-const BOTS=[['Барон Борщ',9,14,['#c58cff','#8a3fd1','#56208a']],['Князь Пельмень',38,17,['#5fd68a','#239a52','#12602f']],['Граф Кабачок',9,31,['#ffab52','#e0700f','#8f4305']],['Хан Шаурма',20,40,['#4fe0e0','#139c9c','#0a5f5f']],['Герцог Селёдка',21,17,['#ff8fc4','#d93d87','#8a1f53']],['Маркиз Пюре',6-OFF,6-OFF,['#ff8a8a', '#d63a3a', '#861b1b']],['Царь Горох',24-OFF,7-OFF,['#ffe27a', '#d9ac14', '#85670a']],['Шейх Плов',43-OFF,5-OFF,['#8fb4ff', '#3f6fd9', '#21418a']],['Лорд Огурец',61-OFF,7-OFF,['#c9e86a', '#8bb51c', '#526d0c']],['Рыцарь Сосиска',77-OFF,7-OFF,['#d6b08c', '#a06a3c', '#5f3b1c']],['Император Блин',7-OFF,25-OFF,['#ff8a8a', '#d63a3a', '#861b1b']],['Султан Пахлава',76-OFF,25-OFF,['#ffe27a', '#d9ac14', '#85670a']],['Виконт Холодец',6-OFF,44-OFF,['#8fb4ff', '#3f6fd9', '#21418a']],['Атаман Сало',77-OFF,44-OFF,['#c9e86a', '#8bb51c', '#526d0c']],['Кардинал Компот',7-OFF,62-OFF,['#d6b08c', '#a06a3c', '#5f3b1c']],['Ярл Кефир',76-OFF,62-OFF,['#ff8a8a', '#d63a3a', '#861b1b']],['Магистр Оливье',7-OFF,77-OFF,['#ffe27a', '#d9ac14', '#85670a']],['Воевода Квас',26-OFF,76-OFF,['#8fb4ff', '#3f6fd9', '#21418a']],['Сёгун Суши',53-OFF,77-OFF,['#c9e86a', '#8bb51c', '#526d0c']],['Дон Пицца',76-OFF,77-OFF,['#d6b08c', '#a06a3c', '#5f3b1c']]];
+const BOTS=[['Барон Борщ',9,14,['#c58cff','#8a3fd1','#56208a']],['Князь Пельмень',38,17,['#5fd68a','#239a52','#12602f']],['Граф Кабачок',9,31,['#ffab52','#e0700f','#8f4305']],['Хан Шаурма',20,40,['#4fe0e0','#139c9c','#0a5f5f']],['Герцог Селёдка',21,17,['#ff8fc4','#d93d87','#8a1f53']],['Маркиз Пюре',6-18,6-18,['#ff8a8a', '#d63a3a', '#861b1b']],['Царь Горох',24-18,7-18,['#ffe27a', '#d9ac14', '#85670a']],['Шейх Плов',43-18,5-18,['#8fb4ff', '#3f6fd9', '#21418a']],['Лорд Огурец',61-18,7-18,['#c9e86a', '#8bb51c', '#526d0c']],['Рыцарь Сосиска',77-18,7-18,['#d6b08c', '#a06a3c', '#5f3b1c']],['Император Блин',7-18,25-18,['#ff8a8a', '#d63a3a', '#861b1b']],['Султан Пахлава',76-18,25-18,['#ffe27a', '#d9ac14', '#85670a']],['Виконт Холодец',6-18,44-18,['#8fb4ff', '#3f6fd9', '#21418a']],['Атаман Сало',77-18,44-18,['#c9e86a', '#8bb51c', '#526d0c']],['Кардинал Компот',7-18,62-18,['#d6b08c', '#a06a3c', '#5f3b1c']],['Ярл Кефир',76-18,62-18,['#ff8a8a', '#d63a3a', '#861b1b']],['Магистр Оливье',7-18,77-18,['#ffe27a', '#d9ac14', '#85670a']],['Воевода Квас',26-18,76-18,['#8fb4ff', '#3f6fd9', '#21418a']],['Сёгун Суши',53-18,77-18,['#c9e86a', '#8bb51c', '#526d0c']],['Дон Пицца',76-18,77-18,['#d6b08c', '#a06a3c', '#5f3b1c']],['Паша Вареник',12-OFF,12-OFF,['#8fb4ff','#3f6fd9','#21418a']],['Курфюрст Сырник',66-OFF,9-OFF,['#ffe27a','#d9ac14','#85670a']],['Шериф Чебурек',120-OFF,12-OFF,['#ff8a8a','#d63a3a','#861b1b']],['Тамплиер Драник',11-OFF,120-OFF,['#c9e86a','#8bb51c','#526d0c']],['Мурза Кисель',120-OFF,120-OFF,['#d6b08c','#a06a3c','#5f3b1c']]];
 BOTS.forEach(B_=>{B_[1]+=OFF;B_[2]+=OFF});
 BOTS.forEach(B_=>{const[,x,y]=B_;const dry=(a,b)=>{for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const c=T[b+j]&&T[b+j][a+i];if(!c||c==='w'||c==='b')return false}return Math.hypot(a-CEN,b-CEN)>6&&Math.hypot(a-CITY.x,b-CITY.y)>6};
  let best=null,bd=99;for(let b=2;b<N-2;b++)for(let a=2;a<N-2;a++){const d=Math.hypot(a-x,b-y);if(d<bd&&dry(a,b)){bd=d;best=[a,b]}}
@@ -84,6 +84,7 @@ BOTS.forEach(B_=>{const[,x,y]=B_;const dry=(a,b)=>{for(let j=-1;j<=1;j++)for(let
 const botPos=i=>({x:BOTS[i][1],y:BOTS[i][2]});
 
 /* world */
+const MINES=330,MONS=600,MONMAX=750;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function freeSpot(rad){for(let i=0;i<1500;i++){const x=ri(1,N-2),y=ri(1,N-2);if((T[y][x]==='g'||T[y][x]==='t')&&(!rad||dist({x,y},CITY)<=rad)&&dist({x,y},{x:CEN,y:CEN})>2.5&&dist({x,y},CITY)>1.5&&BOTS.every((b,i)=>dist({x,y},botPos(i))>1.8)&&!G.obj.some(o=>Math.abs(o.x-x)<2&&Math.abs(o.y-y)<2))return{x,y}}return null}
 function spawnMon(near){const p=near?near:freeSpot();if(!p)return;const close=Math.max(0,1-dist(p,{x:CEN,y:CEN})/42);
@@ -92,8 +93,8 @@ function spawnMon(near){const p=near?near:freeSpot();if(!p)return;const close=Ma
 function spawnMine(){const p=freeSpot();if(!p)return;const close=Math.max(0,1-dist(p,{x:CEN,y:CEN})/42);const a=Math.round((80000+close*close*320000)*rnd(.85,1.15)/1000)*1000;
  G.obj.push({id:++G.id,t:'r',k:RN[ri(0,3)],a,max:a,x:p.x,y:p.y})}
 function fresh(){G={id:0,obj:[],res:{food:3000,wood:3000,iron:1500,gold:800},army:{inf:300,arc:200,cav:100},b:{hall:1,farm:1,saw:1,iron:1,gold:1,bar:1,range:1,stable:1,acad:1},tech:{},q:{build:null,tech:null},m:[],sp:{60:2,300:1,7200:0},log:[],last:now(),spawn:now()+30000,castle:0};
- G.map=2;G.mid=1;[[31,35],[36,31],[30,31],[37,37]].forEach(([x,y],i)=>G.obj.push({id:++G.id,t:'m',k:Object.keys(MON)[i],l:i+1,x:x+OFF,y:y+OFF}));
- for(let i=0;i<132;i++)spawnMine();for(let i=0;i<240;i++)spawnMon()}
+ G.map=3;G.mid=1;[[31,35],[36,31],[30,31],[37,37]].forEach(([x,y],i)=>G.obj.push({id:++G.id,t:'m',k:Object.keys(MON)[i],l:i+1,x:x+OFF,y:y+OFF}));
+ for(let i=0;i<MINES;i++)spawnMine();for(let i=0;i<MONS;i++)spawnMon()}
 const tl=k=>G.tech[k]||0;
 const tier=u=>G.b[BOF[u]]>=15?2:G.b[BOF[u]]>=5?1:0;
 
@@ -207,12 +208,14 @@ function recall(m){const t=now();if(m.st==='go'){const el=Math.min(t-m.start,m.t
  else if(m.st==='gather'){const o=obj(m.target);if(o){const take=Math.floor(Math.min(o.a,m.taking*Math.min(1,(t-m.start)/(m.t-m.start))));o.a-=take;m.loot={[m.res]:take+(m.stolen||0)};if(o.a<1000){drop(o);spawnMine()}}m.start=t;m.t=t+m.tr*1000}
  else return;m.st='back';log('↩️ Отряд идёт домой')}
 /* старый сейв: карта 48 -> 84, всё старое переезжает в середину */
-function grow(){if(G.map===2)return;G.map=2;const mv=o=>{if(o&&o.x!==undefined){o.x+=OFF;o.y+=OFF}};
- G.obj.forEach(mv);G.m.forEach(mv);(G.scouts||[]).forEach(mv);(G.bots||[]).forEach(b=>mv(b.m));
- for(let n=G.obj.filter(o=>o.t==='r').length;n<132;n++)spawnMine();for(let n=G.obj.filter(o=>o.t==='m').length;n<240;n++)spawnMon()}
+function grow(){if(G.map===3)return;const d=G.map===2?EXT:OFF;G.map=3;const mv=o=>{if(o&&o.x!==undefined){o.x+=d;o.y+=d}};
+ G.obj.forEach(mv);G.m.forEach(mv);(G.scouts||[]).forEach(mv);(G.bots||[]).forEach(b=>{mv(b.m);(b.ms||[]).forEach(mv)});
+ for(let n=G.obj.filter(o=>o.t==='r').length;n<MINES;n++)spawnMine();for(let n=G.obj.filter(o=>o.t==='m').length;n<MONS;n++)spawnMon()}
 function initBots(){const had=G.bots?G.bots.length:0;if(had>=BOTS.length)return;G.bots=G.bots||[];
- for(let i=had;i<BOTS.length;i++){const l=i<5?1:ri(2,6);G.bots.push({l,res:2000*l,army:i<5?400:300*l,pow:.8+Math.random()*.4,up:0,last:now()});upBot(G.bots[i],i)}
+ for(let i=had;i<BOTS.length;i++){const l=i<5?1:ri(2,6);G.bots.push({l,res:2000*l,army:i<5?400:300*l,pow:.8+Math.random()*.4,up:0,last:now()});upBot(G.bots[i],i);if(i>=20)fullBot(G.bots[i],i)}
  G.obj=G.obj.filter(o=>G.m.some(m=>m.target===o.id)||BOTS.every((b,i)=>dist(o,botPos(i))>1.8))}
+function fullBot(b,i){const avg=p=>Math.round((tl(p+'_inf')+tl(p+'_arc')+tl(p+'_cav'))/3),cap=Math.max(800*G.b.hall,Math.round(sumA(G.army)+G.m.reduce((s,m)=>s+sumA(m.army),0)));
+ Object.assign(b,{l:G.b.hall,cap,a:botArmy(i,cap),res:2e6,bld:{bar:G.b.bar,range:G.b.range,stable:G.b.stable},tech:{atk:avg('atk'),def:avg('def'),hp:avg('hp'),load:tl('load'),gather:tl('gather'),march:tl('march'),size:tl('size'),march3:tl('march3')}})}
 const botCost=l=>2500*Math.pow(1.75,l-1);
 /* соперники играют по-настоящему: здания, наука, войска, марши, войны всех против всех */
 const PLAYER=-1,bcap=b=>Math.round(1000*Math.pow(1.2,b.tech.size||0)),bmax=b=>2+(b.tech.march3||0);
@@ -221,7 +224,7 @@ function upBot(b,i){if(b.v===2)return;const l=b.l,o={l,v:2,res:b.res||2000,a:bot
  Object.keys(b).forEach(k=>delete b[k]);Object.assign(b,o)}
 function bGrow(b,c,dt){const inc=12*b.l*Math.pow(1.08,b.l)*b.pow*dt;b.res+=inc*.55;b.fund+=inc*.45;
  /* обучение войск */
- const tot=sumA(b.a)+b.ms.reduce((s,m)=>s+sumA(m.a),0),room=800*b.l-tot;
+ const tot=sumA(b.a)+b.ms.reduce((s,m)=>s+sumA(m.a),0),room=(b.cap||800*b.l)-tot;
  if(b.fund>=600&&room>0){const u=UT[ri(0,2)],one=Object.values(UCOST[u]).reduce((x,y)=>x+y,0),n=Math.min(room,Math.floor(b.fund/one));b.a[u]+=n;b.fund-=n*one}else if(room<=0){b.res+=b.fund;b.fund=0}
  if(b.up&&b.up<=c){b.l++;b.up=0}
  if(b.bup&&b.bup.t<=c){b.bld[b.bup.k]++;b.bup=null}
@@ -312,7 +315,14 @@ function tick(){halve();botsTick(now());scoutTick(now());const t=now(),dt=Math.m
  if(t>=G.spawn||G.spawn-t>10000){const m=G.obj.filter(o=>o.t==='m'),near=m.filter(o=>dist(o,CITY)<=22).length;
   for(let i=Math.min(8,60-near);i>0;i--){const p=freeSpot(22);if(p)spawnMon(p)}
   const close=m.filter(o=>dist(o,CITY)<=10).length;for(let i=Math.min(10,28-close);i>0;i--){const p=freeSpot(10);if(p)spawnMon(p)}
-  for(let i=Math.min(4,300-m.length);i>0;i--)spawnMon();G.spawn=t+10000}}
+  for(let i=Math.min(8,MONMAX-m.length);i>0;i--)spawnMon();keepStrong();G.spawn=t+10000}}
+/* охотники выбивают сильных первыми, поэтому держим запас 32-35 лвл каждого вида: по всей карте и рядом с замком */
+function keepStrong(){const add=(k,rad)=>{const p=freeSpot(rad);if(p)G.obj.push({id:++G.id,t:'m',k,l:ri(32,35),x:p.x,y:p.y})};
+ Object.keys(MON).forEach(k=>{const hi=G.obj.filter(o=>o.t==='m'&&o.k===k&&o.l>=32),near=hi.filter(o=>dist(o,CITY)<=25).length;
+  for(let i=near;i<5;i++)add(k,25);for(let i=hi.length+Math.max(0,5-near);i<30;i++)add(k)});
+ /* лишнюю мелочь убираем, чтобы карта не забивалась */
+ let extra=G.obj.filter(o=>o.t==='m').length-MONMAX;if(extra<=0)return;const busy=new Set([...G.m.map(m=>m.target),...G.bots.flatMap(b=>b.ms.map(m=>m.id))]);
+ G.obj=G.obj.filter(o=>!(extra>0&&o.t==='m'&&o.l<10&&!busy.has(o.id)&&extra--))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 
 /* panels */
@@ -493,7 +503,7 @@ function draw(){g.clearRect(0,0,W,H);g.fillStyle='#10180f';g.fillRect(0,0,W,H);
 /* prebaked landscape */
 let BG=null;const RIV=[[],[]];
 for(let i=-1;i<=N+1;i++){const k=i-OFF;RIV[0].push([i+.5,OFF+10+Math.sin(k/5)*3+k*.066]);RIV[1].push([OFF+32+Math.sin(k/4)*3+k*.2,i+.5])}
-function bake(){const S=40;BG=document.createElement('canvas');BG.width=BG.height=N*S;const c=BG.getContext('2d');
+function bake(){const S=40;BG=document.createElement('canvas');const q=Math.min(1,4096/(N*S));BG.width=BG.height=Math.round(N*S*q);const c=BG.getContext('2d');c.scale(q,q);
  const dot=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
  const soft=(x,y,r,col)=>{const gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,col.slice(0,7)+'00');dot(x,y,r,gr)};
  const tri=(col,p)=>{c.fillStyle=col;c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fill()};
