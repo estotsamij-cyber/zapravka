@@ -60,7 +60,7 @@ const TECH={troop:{atk_inf:'Атака пехоты',def_inf:'Защита пе�
 const OPEN={train:2,heal:3,loot:4,march3:5,luck:7},TMAX={heal:10,march3:3,luck:10,scouts:4,queue:2,rqueue:2};
 const TQ=()=>['tech','tech2','tech3'].slice(0,1+tl('rqueue')),inT=k=>TQ().some(s=>G.q[s]&&G.q[s].k===k);
 const BQ=()=>['build','build2','build3'].slice(0,1+tl('queue')),inQ=k=>BQ().some(s=>G.q[s]&&G.q[s].k===k);
-const openAt=k=>k==='queue'||k==='rqueue'?[10,20][Math.min(1,tl(k))]:k==='scouts'?[3,6,10,15][Math.min(3,tl(k))]:k==='march3'?[5,10,20][Math.min(2,tl(k))]:(OPEN[k]||1),maxM=()=>2+tl('march3'),marchCap=()=>Math.round(1000*Math.pow(1.2,tl('size')));
+const openAt=k=>k==='queue'||k==='rqueue'?[10,20][Math.min(1,tl(k))]:k==='scouts'?[3,6,10,15][Math.min(3,tl(k))]:k==='march3'?[5,10,20][Math.min(2,tl(k))]:(OPEN[k]||1),maxM=()=>2+tl('march3')+(mine()?1:0),marchCap=()=>Math.round(1000*Math.pow(1.2,tl('size')));
 const MON={horse:{e:'🐎',n:'Кони',mix:[.2,.13,.67],fav:'food',col:'#b5651d'},zebra:{e:'🦓',n:'Зебры',mix:[.4,.1,.5],fav:'iron',col:'#666'},turtle:{e:'🐢',n:'Черепахи',mix:[.7,.15,.15],fav:'wood',col:'#2e7d32'},cat:{e:'🐈',n:'Коты',mix:[.15,.7,.15],fav:'gold',col:'#8e44ad'}};
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),now=()=>Date.now();
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'м':n>=1e4?(n/1e3).toFixed(1)+'к':String(Math.floor(n));
@@ -100,13 +100,13 @@ const tier=u=>G.b[BOF[u]]>=15?2:G.b[BOF[u]]>=5?1:0;
 
 /* economy */
 const PB={farm:'food',saw:'wood',iron:'iron',gold:'gold'};
-const prodRate=(r,l)=>{const b={food:'farm',wood:'saw',iron:'iron',gold:'gold'}[r];l=l??G.b[b];return l*({food:3,wood:3,iron:2,gold:1}[r])*Math.pow(1.08,l)*(1+.15*tl('prod'))*(G.castle>now()?1.5:1)};
+const prodRate=(r,l)=>{const b={food:'farm',wood:'saw',iron:'iron',gold:'gold'}[r];l=l??G.b[b];return l*({food:3,wood:3,iron:2,gold:1}[r])*Math.pow(1.08,l)*(1+.15*tl('prod'))*(G.castle>now()?1.5:1)*feast()};
 /* [вес, с какого уровня нужен] */
 const BC={hall:{food:[1,1],wood:[1,1],iron:[.6,4],gold:[.4,10]},farm:{food:[.5,1],wood:[1.2,1],iron:[.4,6]},saw:{food:[1,1],wood:[.6,1],iron:[.5,5]},
  iron:{food:[.8,1],wood:[1.2,1],gold:[.2,12]},gold:{food:[.5,1],wood:[1,1],iron:[.8,1]},bar:{food:[1.3,1],wood:[.6,1],iron:[.7,3],gold:[.3,12]},
  range:{food:[.7,1],wood:[1.4,1],iron:[.4,3],gold:[.3,12]},stable:{food:[1.5,1],wood:[.8,1],iron:[.6,3],gold:[.4,12]},acad:{food:[.6,1],wood:[1,1],iron:[.8,2],gold:[.4,8]}};
 const bCost=k=>{const c=B[k][1]*Math.pow(1.7,G.b[k]-1),o={};for(const [r,[w,from]] of Object.entries(BC[k]))if(G.b[k]+1>=from)o[r]=c*w;return o};
-const bTime=k=>(k==='hall'?22.5:10)*Math.pow(1.45,G.b[k]-1)/(1+.1*tl('build'));
+const bTime=k=>(k==='hall'?22.5:10)*Math.pow(1.45,G.b[k]-1)/(1+.1*tl('build'))/(K().build>now()?1.5:1);
 const tCost=k=>{const c=(k==='march3'?40:k==='queue'||k==='rqueue'?150:1)*700*Math.pow(1.6,tl(k));return{food:c,wood:c,iron:c*.5,gold:c*.3}};
 const tTime=k=>(k==='march3'?20:k==='queue'||k==='rqueue'?60:1)*15*Math.pow(1.4,tl(k));
 const can=c=>RN.every(r=>(c[r]||0)<=G.res[r]);
@@ -123,7 +123,7 @@ const BEATS={arc:'cav',cav:'inf',inf:'arc'};
 function monLv(k,l){const o={};[...UT].sort((a,b)=>MON[k].mix[UT.indexOf(b)]-MON[k].mix[UT.indexOf(a)]).forEach((u,i)=>o[u]=Math.max(1,l-[0,3,5][i]));return o}
 const lvMul=n=>1+(n-1)*.03;
 const BASE={inf:{a:8,d:12,h:120},arc:{a:14,d:8,h:80},cav:{a:12,d:11,h:105}};
-const stat=u=>{const m=[1,1.6,2.5][tier(u)]*(1+.03*(G.b[BOF[u]]-1));return{a:BASE[u].a*m*(1+.08*tl('atk_'+u)),d:BASE[u].d*m*(1+.08*tl('def_'+u)),h:BASE[u].h*(1+.08*tl('hp_'+u))}};
+const stat=u=>{const m=[1,1.6,2.5][tier(u)]*(1+.03*(G.b[BOF[u]]-1));return{a:BASE[u].a*m*guard()*(1+.08*tl('atk_'+u)),d:BASE[u].d*m*guard()*(1+.08*tl('def_'+u)),h:BASE[u].h*(1+.08*tl('hp_'+u))}};
 /* как в Evony (по разбору фанатов): атака × контр × атака/(атака+защита) / ХП; двойка держит прежний темп боя */
 function clash(a0,b0,sa,sb){const a={...a0},b={...b0},sum=o=>o.inf+o.arc+o.cav,start=sum(a);
  for(let r=0;r<60&&sum(a)>=1&&sum(b)>=1&&sum(a)>start*.1;r++){const hit=(x,y,X,Y)=>{const s=sum(y),out={inf:0,arc:0,cav:0};UT.forEach(j=>{let d=0;UT.forEach(i=>d+=x[i]*X[i].a*(BEATS[i]===j?1.6:1)*2*X[i].a/(X[i].a+Y[j].d)/Y[j].h);out[j]=d*(y[j]/s)});return out};
@@ -145,7 +145,7 @@ const botArmy=(i,n)=>{const o={};UT.forEach((u,j)=>o[u]=Math.round(n*BMIX[i%5][j
 const sumA=a=>a.inf+a.arc+a.cav;
 const botObj=id=>{const i=-id-1;return{t:'b',i,id,x:BOTS[i][1],y:BOTS[i][2]}};
 /* характеристики войск соперника: здание и наука, как у тебя */
-const bStat=(b,u)=>{const l=b.bld[BOF[u]],m=[1,1.6,2.5][l>=15?2:l>=5?1:0]*(1+.03*(l-1));return{a:BASE[u].a*m*(1+.08*(b.tech.atk||0)),d:BASE[u].d*m*(1+.08*(b.tech.def||0)),h:BASE[u].h*(1+.08*(b.tech.hp||0))}};
+const bStat=(b,u)=>{const g=G.king&&G.king.who>=0&&G.bots[G.king.who]===b?1.15:1,l=b.bld[BOF[u]],m=[1,1.6,2.5][l>=15?2:l>=5?1:0]*(1+.03*(l-1));return{a:BASE[u].a*m*g*(1+.08*(b.tech.atk||0)),d:BASE[u].d*m*g*(1+.08*(b.tech.def||0)),h:BASE[u].h*(1+.08*(b.tech.hp||0))}};
 const bStats=b=>({inf:bStat(b,'inf'),arc:bStat(b,'arc'),cav:bStat(b,'cav')});
 const pw=(a,S)=>Math.round(UT.reduce((s,u)=>s+a[u]*Math.sqrt(S[u].a*S[u].d*S[u].h)/10,0));
 const botPow=(b,a)=>pw(a,bStats(b));
@@ -156,9 +156,9 @@ const powChip=(p,t)=>`<span class="chip" style="color:#ffcf6b">💪 ${t||'Сил
 
 /* сила замка: все войска (дома и в походе) + здания + наука */
 const lvPow=(list,w)=>list.reduce((s,l)=>s+l*l*w,0);
-const myCastle=()=>myPow(G.army)+G.m.reduce((s,m)=>s+myPow(m.army),0)+lvPow(Object.values(G.b),5000)+lvPow(Object.values(G.tech),2000);
+const myCastle=()=>myPow(G.army)+G.m.reduce((s,m)=>s+myPow(m.army),0)+(mine()?myPow(K().army):0)+lvPow(Object.values(G.b),5000)+lvPow(Object.values(G.tech),2000);
 /* у соперника ферма, лесопилка, рудники и башня идут вровень с ратушей, боевая наука общая на три рода войск */
-const botCastle=b=>botPow(b,b.a)+b.ms.reduce((s,m)=>s+botPow(b,m.a),0)+lvPow([b.l,b.l,b.l,b.l,b.l,b.l,...Object.values(b.bld)],5000)+lvPow(Object.entries(b.tech).flatMap(([k,l])=>k==='atk'||k==='def'||k==='hp'?[l,l,l]:[l]),2000);
+const botCastle=b=>botPow(b,b.a)+b.ms.reduce((s,m)=>s+botPow(b,m.a),0)+(G.king&&G.king.who>=0&&G.bots[G.king.who]===b?botPow(b,G.king.army):0)+lvPow([b.l,b.l,b.l,b.l,b.l,b.l,...Object.values(b.bld)],5000)+lvPow(Object.entries(b.tech).flatMap(([k,l])=>k==='atk'||k==='def'||k==='hp'?[l,l,l]:[l]),2000);
 /* разведка */
 const INTEL=10*60000,maxS=()=>1+tl('scouts'),scTime=o=>Math.max(2,dist(CITY,o)*.4/(1+.15*tl('sspd')));
 const diggers=id=>{const o=[];G.bots.forEach((b,i)=>b.ms.forEach(m=>{if(m.kind==='mine'&&m.id===id&&m.st!=='back')o.push({i,b,m})}));return o};
@@ -200,10 +200,10 @@ function arrive(m){const o=m.target===0?{t:'c',x:CEN,y:CEN}:m.target<0?botObj(m.
  if(o.t==='b'){const b=G.bots[o.i],n=BOTS[o.i][0],c=clash(m.army,b.a,myStats(),bStats(b)),back=healed(m.army,c.a,tl('heal')),lost=Math.round(sumA(m.army)-sumA(back));m.army=back;b.a=healed(b.a,c.b,0);
   b.grudge=(b.grudge||0)+1;if(!c.win){log(`💀 ${n} отбился. Потеряно ${fmt(lost)}`);return back_()}
   const take=Math.floor(Math.min(loadCap(m.army),b.res*.3));b.res-=take;m.loot={};RN.forEach(x=>m.loot[x]=Math.floor(take/4));log(`⚔️ Разнёс: ${n}! Добыча ${fmt(take)}, потеряно ${fmt(lost)}`);return back_()}
- const foe=o.t==='c'?castleArmy:monArmy(o.k,o.l),r=fight(m.army,foe,o.t==='c'?{inf:30,arc:30,cav:30}:monLv(o.k,o.l));m.army=r.back;
- if(!r.win){log(`💀 Поражение${o.t==='m'?': '+MON[o.k].n+' '+o.l+' лвл':' у замка'}. Потеряно ${fmt(r.lost)}`);return back_()}
- if(o.t==='c'){const d=ri(1,5);G.castle=m.t+d*864e5;log(`👑 ЗАМОК ТВОЙ на ${d} дн.! Производство +50%`);return back_()}
- const tot=lootTot(o.l),loot={};RN.forEach(x=>loot[x]=Math.round(tot*(x===MON[o.k].fav?.55:.15)*rnd(.7,1.3)*(1+.08*tl('loot'))));
+ if(o.t==='c'){if(myKing(m))return;return back_()}
+ const foe=monArmy(o.k,o.l),r=fight(m.army,foe,monLv(o.k,o.l));m.army=r.back;
+ if(!r.win){log(`💀 Поражение: ${MON[o.k].n} ${o.l} лвл. Потеряно ${fmt(r.lost)}`);return back_()}
+ const tot=lootTot(o.l)*feast(),loot={};RN.forEach(x=>loot[x]=Math.round(tot*(x===MON[o.k].fav?.55:.15)*rnd(.7,1.3)*(1+.08*tl('loot'))));
  let extra='';if(o.l>=12){if(Math.random()<.35){const s=Math.random()<.6?60:300;G.sp[s]++;extra+=`\n⚡ Ускоритель ${s/60}м`}if(Math.random()<.1+.01*tl('luck')){G.sp[7200]++;extra+='\n🎁 Ускоритель 2 часа!'}}
  m.loot=loot;drop(o);log(`⚔️ Победа: ${MON[o.k].n} ${o.l} лвл. Потеряно ${fmt(r.lost)}${extra}`);back_()}
 function step(m){if(m.st==='go')arrive(m);else if(m.st==='gather'){const o=obj(m.target);if(o){const take=Math.min(o.a,m.taking);o.a-=take;m.loot={[m.res]:take+(m.stolen||0)};if(o.a<1000){drop(o);spawnMine()}}m.st='back';m.start=m.t;m.t+=m.tr*1000}
@@ -223,11 +223,64 @@ function fullBot(b,i){const avg=p=>Math.round((tl(p+'_inf')+tl(p+'_arc')+tl(p+'_
  Object.assign(b,{l:G.b.hall,cap,a:botArmy(i,cap),res:2e6,bld:{bar:G.b.bar,range:G.b.range,stable:G.b.stable},tech:{atk:avg('atk'),def:avg('def'),hp:avg('hp'),load:tl('load'),gather:tl('gather'),march:tl('march'),size:tl('size'),march3:tl('march3')}})}
 const botCost=l=>2500*Math.pow(1.75,l-1);
 /* соперники играют по-настоящему: здания, наука, войска, марши, войны всех против всех */
+/* королевский замок: кто держит, тот и король. who: null ничей, -1 ты, 0.. соперник */
+const zero=()=>({inf:0,arc:0,cav:0}),addArmy=(to,a)=>UT.forEach(u=>to[u]+=a[u]);
+const K=()=>{if(!G.king){const t=now(),mine=G.castle>t;G.king={who:mine?-1:null,until:mine?G.castle:0,army:mine?zero():null,shield:t+3e5,next:0,pay:t+36e5,edict:0,feast:0,build:0}}return G.king};
+const mine=()=>K().who===-1&&K().until>now();
+const who=i=>i===null?'Ничей':i===-1?'Ты':BOTS[i][0];
+const guard=()=>mine()?1.15:1;
+const feast=()=>K().feast>now()?2:1;
+const kDef=()=>K().who===null?castleArmy:K().army;
+const kStats=()=>{const i=K().who;return i===-1?myStats():i===null?monStats({inf:30,arc:30,cav:30}):bStats(G.bots[i])};
+/* гарнизон свергнутого или отслужившего владельца идёт домой */
+function sendHome(i,a){if(i===-1)addArmy(G.army,a);else if(i!==null)addArmy(G.bots[i].a,a)}
+function capture(i,army,t){const k=K();if(k.who!==null)sendHome(k.who,k.army);const d=ri(1,5);
+ Object.assign(k,{who:i,army:{...army},until:t+d*864e5,shield:t+18e4,next:t+2e5,pay:t+36e5});G.castle=i===-1?k.until:0;
+ if(i===-1)log(`👑 ЗАМОК ТВОЙ на ${d} дн.! Ты король`);else{log(`👑 ${BOTS[i][0]} захватил главный замок`);news(`👑 ${BOTS[i][0]} теперь король`)}}
+function kingTick(t){const k=K();
+ if(k.who!==null){
+  /* раз в час королю капают дань и ускорители; за время без игры тоже, пока длится власть */
+  if(k.who===-1){const end=Math.min(t,k.until);if(end>=k.pay){const h=Math.floor((end-k.pay)/36e5)+1;let sum=0;
+    for(let n=0;n<Math.min(h,120);n++){G.bots.forEach(b=>{const v=Math.floor(b.res*.02);b.res-=v;sum+=v});G.sp[60]++;G.sp[300]++;if(Math.random()<.25)G.sp[7200]++}
+    RN.forEach(r=>G.res[r]+=Math.floor(sum/4));k.pay+=h*36e5;log(`👑 Дань королю: ${fmt(sum)} ресурсов и ускорители`)}}
+  if(t>=k.until){const old=k.who;sendHome(old,k.army);Object.assign(k,{who:null,army:null,until:0,shield:t+12e4});G.castle=0;log(old===-1?'👑 Твоё правление кончилось, гарнизон вернулся домой':`👑 Власть кончилась: ${BOTS[old][0]} ушёл из замка`)}}
+ if(!k.next)k.next=t+rnd(120,300)*1000;
+ if(t<k.next||t<k.shield)return;
+ /* против тебя-короля ходят чаще и по двое */
+ k.next=t+(k.who===-1?rnd(60,180):k.who===null?rnd(300,600):rnd(180,360))*1000;
+ const free=G.bots.map((b,i)=>i).filter(i=>i!==k.who&&sumA(G.bots[i].a)>500&&!G.bots[i].ms.some(m=>m.kind==='king'))
+  .map(i=>{const b=G.bots[i],n=sumA(b.a),part=Math.min(n*.75,Math.max(bcap(b)*2,30000))/n,a={};UT.forEach(u=>a[u]=Math.floor(b.a[u]*part));return{i,a,p:botPow(b,a)}}).sort((x,y)=>y.p-x.p).slice(0,6);
+ for(let n=k.who===-1?2:1;n>0&&free.length;n--){const{i,a}=free.splice(ri(0,free.length-1),1)[0];mkMarch(G.bots[i],i,'king',a,{x:CEN,y:CEN},t);
+  if(k.who===-1)log(`🚨 ${BOTS[i][0]} идёт отбивать замок: ${fmt(sumA(a))} бойцов!`)}}
+function bKing(b,i,m,c){const k=K();
+ if(k.who===i){addArmy(k.army,m.a);b.ms.splice(b.ms.indexOf(m),1);return}
+ if(c<k.shield)return goBack(m,c);
+ const def=kDef(),cl=clash(m.a,def,bStats(b),kStats()),left=healed(m.a,cl.a,0),win=sumA(def)<1||cl.win;
+ if(k.who!==null)k.army=healed(def,cl.b,k.who===-1?tl('heal'):0);
+ if(win){const was=k.who;b.ms.splice(b.ms.indexOf(m),1);capture(i,left,c);if(was===-1)log(`💀 ${BOTS[i][0]} выбил тебя из замка`);return}
+ if(k.who===-1)log(`🛡️ Замок устоял против: ${BOTS[i][0]}`);m.a=left;return goBack(m,c)}
+/* твой отряд дошёл до замка */
+function myKing(m){const k=K(),gone=()=>G.m.splice(G.m.indexOf(m),1);
+ if(mine()){addArmy(k.army,m.army);gone();log('🛡️ Подкрепление встало в замке');return true}
+ const def=kDef(),c=clash(m.army,def,myStats(),kStats()),left=healed(m.army,c.a,tl('heal')),lost=Math.round(sumA(m.army)-sumA(left)),win=sumA(def)<1||c.win;
+ if(k.who!==null)k.army=healed(def,c.b,0);m.army=left;
+ if(!win){log(`💀 Замок не взят (${who(k.who)}). Потеряно ${fmt(lost)}`);return false}
+ gone();capture(-1,left,m.t);log(`⚔️ Штурм удался, потеряно ${fmt(lost)}`);return true}
+function kingHTML(){const k=K(),a=kDef();let h='<b>🏰 Главный замок королевства</b><br>';
+ h+=k.who===null?'<small>Ничей. Захвати на 1–5 дней</small>':`<small>Король: <b>${who(k.who)}</b> · ещё ${ft((k.until-now())/1000)}</small>`;
+ h+='<br>'+UT.map(u=>`${UI[u]} ${fmt(a[u])}`).join(' · ');
+ h+='<br><small>Королю: 🏭 производство +50% · 💰 каждый час 2% со складов всех лордов и ⚡ ускорители · ⚔️ атака и защита +15% · 🚩 +1 марш · 📜 указ раз в сутки. Зато все идут отбивать.</small>';
+ if(mine()){const t=now(),wait=k.edict>t;h+=`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px">${[['feast','🍗 Пир: добыча ×2 на час'],['build','🔨 Стройка века на час'],['peace','🕊️ Мир на час']].map(([e,n])=>`<button data-a="edict" data-k="${e}" ${wait?'disabled':''}>${n}</button>`).join('')}</div>${wait?`<small>Следующий указ через ${ft((k.edict-t)/1000)}</small><br>`:''}<button data-a="leave" style="margin-top:8px" ${sumA(a)<1?'disabled':''}>↩️ Забрать гарнизон и уйти</button><br><small>Ниже можно слать подкрепление.</small>`}
+ return h}
+function edict(e){const k=K(),t=now();if(!mine()||k.edict>t)return;k.edict=t+864e5;
+ if(e==='peace'){G.pwar=Math.max(G.pwar||0,t+36e5);log('🕊️ Указ о мире: час никто не пойдёт на твой город')}else{k[e]=t+36e5;log(e==='feast'?'🍗 Пир! Производство и добыча ×2 на час':'🔨 Стройка века: новые стройки на 50% быстрее, час')}}
+function leave(){const k=K();if(!mine()||sumA(k.army)<1)return;const tr=travel({x:CEN,y:CEN}),t=now();
+ G.m.push({target:0,x:CEN,y:CEN,army:k.army,tr,st:'back',start:t,t:t+tr*1000});Object.assign(k,{who:null,army:null,until:0,shield:t+12e4});G.castle=0;log('👑 Ты оставил замок')}
 const PLAYER=-1,bcap=b=>Math.round(1000*Math.pow(1.2,b.tech.size||0)),bmax=b=>2+(b.tech.march3||0);
 const news=s=>{G.news=G.news||[];G.news.unshift(s);G.news.length=Math.min(G.news.length,12)};
 function upBot(b,i){if(b.v===2)return;const l=b.l,o={l,v:2,res:b.res||2000,a:botArmy(i,Math.floor(b.army||400)),bld:{bar:Math.max(1,l-1),range:Math.max(1,l-1),stable:Math.max(1,l-1)},tech:{},ms:[],up:b.up||0,bup:null,rs:null,fund:0,pow:b.pow||1,aggr:rnd(.6,1.7),war:0,last:b.last||now()};
  Object.keys(b).forEach(k=>delete b[k]);Object.assign(b,o)}
-function bGrow(b,c,dt){const inc=12*b.l*Math.pow(1.08,b.l)*b.pow*dt;b.res+=inc*.55;b.fund+=inc*.45;
+function bGrow(b,c,dt){const inc=12*b.l*Math.pow(1.08,b.l)*b.pow*dt*(G.king&&G.king.who>=0&&G.bots[G.king.who]===b?1.5:1);b.res+=inc*.55;b.fund+=inc*.45;
  /* обучение войск */
  const tot=sumA(b.a)+b.ms.reduce((s,m)=>s+sumA(m.a),0),room=(b.cap||800*b.l)-tot;
  if(b.fund>=600&&room>0){const u=UT[ri(0,2)],one=Object.values(UCOST[u]).reduce((x,y)=>x+y,0),n=Math.min(room,Math.floor(b.fund/one));b.a[u]+=n;b.fund-=n*one}else if(room<=0){b.res+=b.fund;b.fund=0}
@@ -260,12 +313,13 @@ function bAttack(b,i,c){const a=bTake(b,.75);if(sumA(a)<100)return;const P=botPo
  const fit=cand.filter(j=>j!==i&&mine>(j===PLAYER?myPow(G.army):botPow(G.bots[j],G.bots[j].a))*1.15);
  const pool=fit.length&&Math.random()<.85?fit:cand.filter(j=>j!==i),t=pool[ri(0,pool.length-1)];if(t===undefined)return;
  const to=t===PLAYER?CITY:botPos(t);mkMarch(b,i,'city',a,to,c,{tgt:t});
- if(t===PLAYER){G.pwar=c+rnd(3,9)*60000;log(`🚨 ${BOTS[i][0]} идёт на тебя: ${fmt(sumA(a))} бойцов!`)}}
+ if(t===PLAYER){G.pwar=c+(mine()?rnd(1,4):rnd(3,9))*60000;log(`🚨 ${BOTS[i][0]} идёт на тебя: ${fmt(sumA(a))} бойцов!`)}}
 function bHome(b,m){UT.forEach(u=>b.a[u]+=m.a[u]);const got=m.loot||0;b.res+=got*(m.kind==='mon'?.7:1);if(m.kind==='mon')b.fund+=got*.3;b.ms.splice(b.ms.indexOf(m),1)}
 const goBack=(m,c)=>{m.st='back';m.t0=c;m.t1=c+m.tr};
 const bLoad=(b,a)=>UT.reduce((s,u)=>s+a[u]*LOAD[u]*(1+.1*(b.tech.load||0)),0);
 function bArrive(b,i,m,c){const me=BOTS[i][0];
  if(m.st==='back')return bHome(b,m);
+ if(m.kind==='king')return bKing(b,i,m,c);
  if(m.kind==='mon'){const o=obj(m.id);if(!o||G.m.some(x=>x.target===m.id))return goBack(m,c);
   const x=monFight(b,m.a,o);m.a=healed(m.a,x.a,0);if(x.win){m.loot=lootTot(o.l);
    if(o.l>=12){const sp=b.sp||(b.sp={60:0,300:0,7200:0});if(Math.random()<.35)sp[Math.random()<.6?60:300]++;if(Math.random()<.1)sp[7200]++}drop(o)}
@@ -293,10 +347,12 @@ function bArrive(b,i,m,c){const me=BOTS[i][0];
   m.take=Math.min(o.a,bLoad(b,m.a));m.st='get';m.t0=c;m.t1=c+Math.max(2,m.take/(22*(1+.15*(b.tech.gather||0))))*1000}
  else{const got=Math.min(o.a,m.take);o.a-=got;m.loot=(m.loot||0)+got;if(o.a<1000&&!G.m.some(x=>x.target===o.id)){drop(o);spawnMine()}goBack(m,c)}}
 /* соперники живут только пока ты в игре: пропуск сдвигает все их таймеры */
-function botsTick(t){if(G.raid){delete G.raid}G.bots.forEach(upBot);
+function botsTick(t){if(G.raid){delete G.raid}G.bots.forEach(upBot);K();
  const gap=t-(G.blast||t);G.blast=t;
  if(gap>5000){const skip=gap-1000;G.pwar=(G.pwar||t)+skip;G.bots.forEach(b=>{b.last+=skip;if(b.up)b.up+=skip;if(b.bup)b.bup.t+=skip;if(b.rs)b.rs.t+=skip;if(b.war)b.war+=skip;b.ms.forEach(m=>{m.t0+=skip;m.t1+=skip})})}
+ if(gap>5000){const k=K();if(k.next)k.next+=gap;if(k.shield>t-gap)k.shield+=gap}
  if(!G.pwar)G.pwar=t+4*60000;
+ kingTick(t);
  G.bots.forEach((b,i)=>{if(t<=b.last)return;if(t-b.last>6000)b.last=t-1000;
   const c=t,dt=(c-b.last)/1000;b.last=c;bGrow(b,c,dt);
   bSpeed(b,c);
@@ -359,7 +415,7 @@ function unitInfo(u){const x=stat(u),l=G.b[BOF[u]],t=tier(u),f=v=>+v.toFixed(1),
 const bigN=u=>Math.max(500,G.b[BOF[u]]*200);
 function armyHTML(){return UT.map(u=>`${qbar('train_'+u)}<div class="c"><div class="r"><div class="ic">${UI[u]}<span class="lv">${tier(u)+1}</span></div><div class="tx"><b>${TIER[u][tier(u)]} · ${fmt(G.army[u])}</b><small>${costStr(UCOST[u])}<span class="chip">🎒 ${+unitLoad(u).toFixed(1)}</span></small></div></div>${unitInfo(u)}<div style="display:flex;gap:8px;margin-top:9px">${[100,500,bigN(u)].filter((n,i,a)=>a.indexOf(n)===i).map(n=>`<button style="flex:1" data-a="train" data-k="${u}" data-n="${n}" ${G.q['train_'+u]||!can(mul(UCOST[u],n))?'disabled':''}>+${n}</button>`).join('')}</div></div>`).join('')+'<div class="c"><small>🏹 бьют 🐎, 🐎 бьёт 🗡️, 🗡️ бьёт 🏹. Новый вид войск на 5 и 15 лвл здания.</small></div>'}
 const mul=(c,n)=>Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v*n]));
-function marchHTML(){const S={go:'идёт к цели',gather:'собирает',back:'возвращается'};return `<b>Марши ${G.m.length}/${maxM()}</b>`+G.m.map(m=>`<div class="c"><div class="r"><span>${S[m.st]} · ${UT.map(u=>UI[u]+fmt(m.army[u])).join(' ')}</span><b>${ft((m.t-now())/1000)}</b></div>${m.st==='back'?'':`<button data-a="recall" data-k="${m.target}" style="margin-top:6px">↩️ Вернуть в город</button>`}</div>`).join('')+(G.castle>now()?`<div class="c">👑 Замок твой ещё ${ft((G.castle-now())/1000)}</div>`:'')+G.bots.map((b,i)=>b.ms.filter(m=>m.kind==='city'&&m.tgt===-1&&m.st==='go').map(m=>`<div class="c" style="border-color:#ff6a55">🚨 ${BOTS[i][0]} идёт на тебя: ${fmt(sumA(m.a))} бойцов, через ${ft((m.t1-now())/1000)}</div>`).join('')).join('')+'<p><b>Войны соседей</b></p>'+((G.news||[]).length?`<div class="c">${G.news.join('<br>')}</div>`:'<div class="c">Пока тихо</div>')+'<p><b>Соседи</b></p>'+G.bots.map((b,i)=>`<div class="c"><div class="r"><span>🤖 ${BOTS[i][0]} · ${b.l} лвл · 🏰 ${intel('c'+i)&&intel('c'+i).cpow?fmt(intel('c'+i).cpow):'???'}</span><button data-a="goto" data-k="${i}">Показать</button></div></div>`).join('')+'<p><b>Журнал</b></p>'+G.log.map(s=>`<div class="c" style="white-space:pre-line">${s}</div>`).join('')}
+function marchHTML(){const S={go:'идёт к цели',gather:'собирает',back:'возвращается'};return `<b>Марши ${G.m.length}/${maxM()}</b>`+G.m.map(m=>`<div class="c"><div class="r"><span>${S[m.st]} · ${UT.map(u=>UI[u]+fmt(m.army[u])).join(' ')}</span><b>${ft((m.t-now())/1000)}</b></div>${m.st==='back'?'':`<button data-a="recall" data-k="${m.target}" style="margin-top:6px">↩️ Вернуть в город</button>`}</div>`).join('')+(G.castle>now()?`<div class="c">👑 Ты король ещё ${ft((G.castle-now())/1000)} · в гарнизоне ${fmt(sumA(K().army))}</div>`:'')+G.bots.map((b,i)=>b.ms.filter(m=>(m.kind==='city'&&m.tgt===-1||m.kind==='king'&&mine())&&m.st==='go').map(m=>`<div class="c" style="border-color:#ff6a55">🚨 ${BOTS[i][0]} идёт ${m.kind==='king'?'на твой замок':'на тебя'}: ${fmt(sumA(m.a))} бойцов, через ${ft((m.t1-now())/1000)}</div>`).join('')).join('')+'<p><b>Войны соседей</b></p>'+((G.news||[]).length?`<div class="c">${G.news.join('<br>')}</div>`:'<div class="c">Пока тихо</div>')+'<p><b>Соседи</b></p>'+G.bots.map((b,i)=>`<div class="c"><div class="r"><span>🤖 ${BOTS[i][0]} · ${b.l} лвл · 🏰 ${intel('c'+i)&&intel('c'+i).cpow?fmt(intel('c'+i).cpow):'???'}</span><button data-a="goto" data-k="${i}">Показать</button></div></div>`).join('')+'<p><b>Журнал</b></p>'+G.log.map(s=>`<div class="c" style="white-space:pre-line">${s}</div>`).join('')}
 /* премиум: за золото на неделю открывается фильтр зверей на карте */
 const PCOST=5e5,PDAYS=7;
 const prem=()=>G.prem>now();
@@ -374,18 +430,20 @@ document.addEventListener('input',e=>{const k={f_min:'min',f_max:'max'}[e.target
 function openSheet(o){sel=o;const sh=$('sheet');sh.style.display='block';let h,foe;
  if(o.t==='r')h=`<b>${RI[o.k]} Шахта</b><br>Запас: ${fmt(o.a)}`+mineInfo(o.id);
  else if(o.t==='b'){const b=G.bots[o.i];h=`<b>🤖 ${BOTS[o.i][0]}, ратуша ${b.l}</b>`+cityInfo(o.i)+`<br><small>Победишь, унесёшь до 30% склада, сколько поднимешь</small>`}
- else{foe=o.t==='c'?castleArmy:monArmy(o.k,o.l);h=o.t==='c'?`<b>🏰 Замок лорда</b><br>${G.castle>now()?'Сейчас твой 👑':'Захвати на 1–5 дней'}`:`<b>${MON[o.k].e} ${MON[o.k].n}, ${o.l} лвл</b>`;{const lv=o.t==='c'?{inf:30,arc:30,cav:30}:monLv(o.k,o.l);h+=UT.map(u=>`<br>${UI[u]} ${UN[u]} <b>${lv[u]} ур.</b> × ${fmt(foe[u])}`).join('')+'<br>'+powChip(foePow(foe,lv))}}
+ else if(o.t==='c')h=kingHTML();
+ else{foe=monArmy(o.k,o.l);h=`<b>${MON[o.k].e} ${MON[o.k].n}, ${o.l} лвл</b>`;const lv=monLv(o.k,o.l);h+=UT.map(u=>`<br>${UI[u]} ${UN[u]} <b>${lv[u]} ур.</b> × ${fmt(foe[u])}`).join('')+'<br>'+powChip(foePow(foe,lv))}
  const tid=o.t==='c'?0:o.id,mm=G.m.find(m=>m.target===tid),busy=!!mm;
  if(mm){const S={go:'идёт сюда',gather:'собирает',back:'возвращается'};sh.innerHTML=h+`<br><br>Твой отряд ${S[mm.st]}: ${UT.map(u=>UI[u]+fmt(mm.army[u])).join(' ')}<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button>${mm.st==='back'?'':`<button data-a="recall" data-k="${tid}">↩️ Вернуть в город</button>`}</div>`;return}
  if(o.t==='m'){const tot=lootTot(o.l);h+=`<br><small>Добыча ≈</small><br>${RN.map(x=>`<span class="chip">${RI[x]} ${fmt(tot*(x===MON[o.k].fav?.55:.15)*(1+.08*tl('loot')))}</span>`).join('')}`;if(o.l>=12)h+=`<br><small>⚡ 1м или 5м: шанс 35% · 🎁 2ч: шанс ${10+tl('luck')}%</small>`}
  h+=`<br><small>Дорога ${ft(travel(o))}</small>`;
- if(!(o.t==='c'&&G.castle>now())){h+=UT.map(u=>`<div class="r" style="margin-top:6px"><span>${UI[u]} ${UN[u]} (${fmt(G.army[u])})</span><span style="white-space:nowrap"><input inputmode="numeric" autocomplete="off" id="n_${u}" value="" placeholder="0"> <button data-a="max" data-k="${u}">Макс</button></span></div>`).join('')}
- if(!(o.t==='c'&&G.castle>now())&&(o.t!=='r'||diggers(o.id).length))h+=`<button data-a="best" style="margin-top:9px;width:100%">🧮 Оптимальный отряд</button><div id="bestmsg" style="margin-top:6px;color:#ffe08a"></div>`;
+ {h+=UT.map(u=>`<div class="r" style="margin-top:6px"><span>${UI[u]} ${UN[u]} (${fmt(G.army[u])})</span><span style="white-space:nowrap"><input inputmode="numeric" autocomplete="off" id="n_${u}" value="" placeholder="0"> <button data-a="max" data-k="${u}">Макс</button></span></div>`).join('')}
+ if(!(o.t==='c'&&mine())&&(o.t!=='r'||diggers(o.id).length))h+=`<button data-a="best" style="margin-top:9px;width:100%">🧮 Оптимальный отряд</button><div id="bestmsg" style="margin-top:6px;color:#ffe08a"></div>`;
  h+=`<div id="cap" style="margin-top:8px"></div>`;
- h+=`<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button><button data-a="send" ${G.m.length>=maxM()||busy||(o.t==='c'&&G.castle>now())?'disabled':''}>${busy?'Уже в пути':G.m.length>=maxM()?'Все марши заняты':'Отправить'}</button></div>`;sh.innerHTML=h;capInfo()}
+ h+=`<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button><button data-a="send" ${G.m.length>=maxM()||busy?'disabled':''}>${busy?'Уже в пути':G.m.length>=maxM()?'Все марши заняты':'Отправить'}</button></div>`;sh.innerHTML=h;capInfo()}
 /* калькулятор: прогоняет бой тем же движком для разных составов и берёт самый дешёвый по потерям */
 function foeSim(o){
- if(o.t==='m'||o.t==='c'){const foe=o.t==='c'?castleArmy:monArmy(o.k,o.l),lv=o.t==='c'?{inf:30,arc:30,cav:30}:monLv(o.k,o.l);return a=>{const x=fight(a,foe,lv);return{win:x.win,lost:x.lost}}}
+ if(o.t==='c')return a=>{const d=kDef(),c=clash(a,d,myStats(),kStats()),back=healed(a,c.a,tl('heal'));return{win:sumA(d)<1||c.win,lost:Math.round(sumA(a)-sumA(back))}};
+ if(o.t==='m'){const foe=monArmy(o.k,o.l),lv=monLv(o.k,o.l);return a=>{const x=fight(a,foe,lv);return{win:x.win,lost:x.lost}}}
  let list;if(o.t==='b'){const r=intel('c'+o.i);if(!r||r.pow===undefined)return 'Сначала разведай замок';list=[[r.army,bStats(G.bots[o.i])]]}
  else{const d=diggers(o.id);if(!d.length)return null;const r=intel('m'+o.id);if(!r||!d.every(x=>r.who&&r.who[x.i]))return 'Сначала разведай шахту';list=d.map(x=>[r.who[x.i].a,bStats(x.b)])}
  return a=>{let cur={...a},win=true;for(const[foe,st]of list){const c=clash(cur,foe,myStats(),st);cur=healed(cur,c.a,tl('heal'));if(!c.win){win=false;break}}return{win,lost:Math.round(sumA(a)-sumA(cur))}}}
@@ -423,6 +481,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  if(a==='goto'){tab='map';nav();stop();center(botPos(+k));botSheet(+k)}
  if(a==='close')$('sheet').style.display='none';
  if(a==='prem')premSheet();
+ if(a==='edict'){edict(k);openSheet({t:'c',x:CEN,y:CEN})}
+ if(a==='leave'){leave();$('sheet').style.display='none'}
  if(a==='pbuy'&&!prem()&&G.res.gold>=PCOST){G.res.gold-=PCOST;G.prem=now()+PDAYS*864e5;premSheet()}
  if(a==='ptype'&&prem()){flt().off[k]=!flt().off[k];premSheet()}
  if(a==='pall'){G.flt={off:{},min:1,max:35};premSheet()}
@@ -492,12 +552,12 @@ function draw(){g.clearRect(0,0,W,H);g.fillStyle='#10180f';g.fillRect(0,0,W,H);
    poly('#9c7b54',[[X-Z*.02,Y+Z*.3],[X+Z*.24,Y-Z*.2],[X+Z*.5,Y+Z*.3]]);circ('#1c130b',X-Z*.14,Y+Z*.2,Z*.12);g.fillRect(X-Z*.26,Y+Z*.2,Z*.24,Z*.11);
    emoji(RI[o.k],X+Z*.16,Y+Z*.06,Z*.38);label(fmt(o.a),X,Y+Z*.43)}});
  G.bots.forEach((b,i)=>{const[n,x,y,col]=BOTS[i],bx=sx(x+.5),by=sy(y+.45);
-  b.ms.forEach(m=>{const f=m.st==='get'?1:Math.min(1,Math.max(0,(now()-m.t0)/(m.t1-m.t0))),k=m.st==='back'?1-f:f,px=sx(x+.5+(m.x-x)*k),py=sy(y+.5+(m.y-y)*k),war=m.kind==='city',me=war&&m.tgt===-1;
+  b.ms.forEach(m=>{const f=m.st==='get'?1:Math.min(1,Math.max(0,(now()-m.t0)/(m.t1-m.t0))),k=m.st==='back'?1-f:f,px=sx(x+.5+(m.x-x)*k),py=sy(y+.5+(m.y-y)*k),war=m.kind==='city'||m.kind==='king',me=m.kind==='city'?m.tgt===-1:m.kind==='king'&&mine();
    g.strokeStyle=me?'#ff4a35':col[0];g.lineWidth=me?3:war?2.5:2;g.setLineDash(me?[8,6]:[5,6]);g.beginPath();g.moveTo(bx,by);g.lineTo(sx(m.x+.5),sy(m.y+.5));g.stroke();g.setLineDash([]);circ(me?'#c0261a':col[1],px,py,Z*(war?.24:.16));emoji(war?'⚔️':m.st==='get'?'⛏️':'🐎',px,py,Z*(war?.3:.26));if(me&&m.st==='go')label('🚨 '+ft((m.t1-now())/1000),px,py-Z*.5)});
   if(bx<-Z*3||bx>W+Z*3||by<-Z*3||by>H+Z*3)return;const cs=Z*1.2*(1+.016*Math.min(25,b.l));castle(bx,by,cs,col,b.l,false);const ly=by+cs*(b.l>=15?.98:b.l>=12?.82:.66),r=intel('c'+i);label(n+' '+b.l,bx,ly);label(r&&r.cpow?'🏰 '+fmt(r.cpow):'🏰 ???',bx,ly+Z*.32)});
  (G.scouts||[]).forEach(c=>{const f=Math.min(1,Math.max(0,(now()-c.t0)/(c.t1-c.t0))),k=c.st==='back'?1-f:f,px=sx(CITY.x+.5+(c.x-CITY.x)*k),py=sy(CITY.y+.5+(c.y-CITY.y)*k);
   g.strokeStyle='#ffffff99';g.lineWidth=1.5;g.setLineDash([2,6]);g.beginPath();g.moveTo(sx(CITY.x+.5),sy(CITY.y+.5));g.lineTo(sx(c.x+.5),sy(c.y+.5));g.stroke();g.setLineDash([]);emoji('🕵️',px,py,Z*.42)});
- castle(sx(CEN+.5),sy(CEN+.4),Z*2.3,G.castle>now()?'#2f6fe0':'#c0392b',20,true);label(G.castle>now()?'👑 Твой замок':'Замок лорда',sx(CEN+.5),sy(CEN+1.95));
+ const kw=K().who;castle(sx(CEN+.5),sy(CEN+.4),Z*2.3,kw===-1?'#2f6fe0':kw===null?'#c0392b':BOTS[kw][3][1],20,true);label(kw===-1?'👑 Твой замок':kw===null?'Замок лорда':'👑 '+BOTS[kw][0],sx(CEN+.5),sy(CEN+1.95));
  const cs=Z*1.55*(1+.016*Math.min(25,G.b.hall));castle(sx(CITY.x+.5),sy(CITY.y+.45),cs,'#2f6fe0',G.b.hall,false);label('Мой город '+G.b.hall,sx(CITY.x+.5),sy(CITY.y+.45)+cs*(G.b.hall>=15?.98:G.b.hall>=12?.82:.66));label('🏰 '+fmt(myCastle()),sx(CITY.x+.5),sy(CITY.y+.45)+cs*(G.b.hall>=15?.98:G.b.hall>=12?.82:.66)+Z*.32);
  G.m.forEach(m=>{const a={x:CITY.x+.5,y:CITY.y+.5},b={x:m.x+.5,y:m.y+.5};let f=Math.min(1,Math.max(0,(now()-m.start)/(m.t-m.start)));if(m.st==='back')f=1-f;if(m.st==='gather')f=1;
   g.setLineDash([6,6]);g.strokeStyle='#ffe27a';g.lineWidth=2;g.beginPath();g.moveTo(sx(a.x),sy(a.y));g.lineTo(sx(b.x),sy(b.y));g.stroke();g.setLineDash([]);
