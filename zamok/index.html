@@ -39,9 +39,12 @@ input{background:#0008;border:1px solid #e6c47a55;border-radius:11px}
 #nav button.on{background:linear-gradient(#d9a84a66,#8a5f1f66);color:#fff;box-shadow:inset 0 0 0 1px #ffe0a066}
 button.off{background:#0006;border-color:#e6c47a40;color:#cdbd9d}
 #res{flex-wrap:nowrap;gap:3px;padding:7px 4px}#res span{white-space:nowrap;padding:3px 6px;font-size:12px}
-input::placeholder{color:currentColor;opacity:.75}.stats{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.1fr;gap:6px 4px;font-size:12px;background:#0006;border:1px solid #fff2;border-radius:12px;padding:10px;margin-bottom:10px;text-align:center}.stats span:nth-of-type(4n+1){text-align:left}.stats small{grid-column:1/-1;opacity:.7;text-align:left}</style></head><body>
+input::placeholder{color:currentColor;opacity:.75}.stats{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.1fr;gap:6px 4px;font-size:12px;background:#0006;border:1px solid #fff2;border-radius:12px;padding:10px;margin-bottom:10px;text-align:center}.stats span:nth-of-type(4n+1){text-align:left}.stats small{grid-column:1/-1;opacity:.7;text-align:left}#home,#prem{position:absolute;font-size:11px;padding:5px 9px;border-radius:9px}
+#prem{left:8px;top:8px}
+#toast{top:44px}
+</style></head><body>
 <div id="res"></div>
-<div id="mid"><canvas id="cv"></canvas><button id="home">🏠 Мой город</button><div id="panel"></div><div id="sheet"></div><div id="toast"></div></div>
+<div id="mid"><canvas id="cv"></canvas><button id="home">🏠 Мой город</button><button id="prem" data-a="prem">⭐ Премиум</button><div id="panel"></div><div id="sheet"></div><div id="toast"></div></div>
 <div id="nav"></div>
 <script>
 'use strict';
@@ -342,6 +345,17 @@ const bigN=u=>Math.max(500,G.b[BOF[u]]*200);
 function armyHTML(){return UT.map(u=>`${qbar('train_'+u)}<div class="c"><div class="r"><div class="ic">${UI[u]}<span class="lv">${tier(u)+1}</span></div><div class="tx"><b>${TIER[u][tier(u)]} · ${fmt(G.army[u])}</b><small>${costStr(UCOST[u])}<span class="chip">🎒 ${+unitLoad(u).toFixed(1)}</span></small></div></div>${unitInfo(u)}<div style="display:flex;gap:8px;margin-top:9px">${[100,500,bigN(u)].filter((n,i,a)=>a.indexOf(n)===i).map(n=>`<button style="flex:1" data-a="train" data-k="${u}" data-n="${n}" ${G.q['train_'+u]||!can(mul(UCOST[u],n))?'disabled':''}>+${n}</button>`).join('')}</div></div>`).join('')+'<div class="c"><small>🏹 бьют 🐎, 🐎 бьёт 🗡️, 🗡️ бьёт 🏹. Новый вид войск на 5 и 15 лвл здания.</small></div>'}
 const mul=(c,n)=>Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v*n]));
 function marchHTML(){const S={go:'идёт к цели',gather:'собирает',back:'возвращается'};return `<b>Марши ${G.m.length}/${maxM()}</b>`+G.m.map(m=>`<div class="c"><div class="r"><span>${S[m.st]} · ${UT.map(u=>UI[u]+fmt(m.army[u])).join(' ')}</span><b>${ft((m.t-now())/1000)}</b></div>${m.st==='back'?'':`<button data-a="recall" data-k="${m.target}" style="margin-top:6px">↩️ Вернуть в город</button>`}</div>`).join('')+(G.castle>now()?`<div class="c">👑 Замок твой ещё ${ft((G.castle-now())/1000)}</div>`:'')+G.bots.map((b,i)=>b.ms.filter(m=>m.kind==='city'&&m.tgt===-1&&m.st==='go').map(m=>`<div class="c" style="border-color:#ff6a55">🚨 ${BOTS[i][0]} идёт на тебя: ${fmt(sumA(m.a))} бойцов, через ${ft((m.t1-now())/1000)}</div>`).join('')).join('')+'<p><b>Войны соседей</b></p>'+((G.news||[]).length?`<div class="c">${G.news.join('<br>')}</div>`:'<div class="c">Пока тихо</div>')+'<p><b>Соседи</b></p>'+G.bots.map((b,i)=>`<div class="c"><div class="r"><span>🤖 ${BOTS[i][0]} · ${b.l} лвл</span><button data-a="goto" data-k="${i}">Показать</button></div></div>`).join('')+'<p><b>Журнал</b></p>'+G.log.map(s=>`<div class="c" style="white-space:pre-line">${s}</div>`).join('')}
+/* премиум: за золото на неделю открывается фильтр зверей на карте */
+const PCOST=5e5,PDAYS=7;
+const prem=()=>G.prem>now();
+const flt=()=>G.flt||(G.flt={off:{},min:1,max:35});
+/* скрытый зверь не рисуется и не нажимается; тот, к кому идёт марш, виден всегда */
+const vis=o=>o.t!=='m'||!prem()||(!flt().off[o.k]&&o.l>=flt().min&&o.l<=flt().max)||G.m.some(m=>m.target===o.id);
+function premSheet(){sel=null;const sh=$('sheet');sh.style.display='block';let h='<b>⭐ Премиум: фильтр зверей</b>';
+ if(!prem())h+=`<br><small>Выбирай, каких зверей и каких уровней показывать на карте. Действует ${PDAYS} дней.</small><br><button data-a="pbuy" style="margin-top:9px;width:100%" ${G.res.gold>=PCOST?'':'disabled'}>Купить за ${RI.gold} ${fmt(PCOST)}</button>`;
+ else{const f=flt(),d=Math.ceil((G.prem-now())/36e5);h+=`<br><small>Осталось ${Math.floor(d/24)} дн. ${d%24} ч.</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin:9px 0">${Object.keys(MON).map(k=>`<button data-a="ptype" data-k="${k}" ${f.off[k]?'class="off"':''}>${f.off[k]?'✖':'✔'} ${MON[k].e} ${MON[k].n}</button>`).join('')}</div><div class="r"><span>Уровень от <input id="f_min" inputmode="numeric" style="width:60px" value="${f.min}"> до <input id="f_max" inputmode="numeric" style="width:60px" value="${f.max}"></span></div><button data-a="pall" style="margin-top:9px">Показать всех</button>`}
+ sh.innerHTML=h+'<div class="r" style="margin-top:10px"><button data-a="close">Закрыть</button></div>'}
+document.addEventListener('input',e=>{const k={f_min:'min',f_max:'max'}[e.target.id],v=parseInt(e.target.value);if(k&&v>0){flt()[k]=v;save()}});
 function openSheet(o){sel=o;const sh=$('sheet');sh.style.display='block';let h,foe;
  if(o.t==='r')h=`<b>${RI[o.k]} Шахта</b><br>Запас: ${fmt(o.a)}`+mineInfo(o.id);
  else if(o.t==='b'){const b=G.bots[o.i];h=`<b>🤖 ${BOTS[o.i][0]}, ратуша ${b.l}</b>`+cityInfo(o.i)+`<br><small>Победишь, унесёшь до 30% склада, сколько поднимешь</small>`}
@@ -375,7 +389,7 @@ function capInfo(){const c=$('cap');if(!c||!sel)return;const a={};UT.forEach(u=>
 document.addEventListener('input',capInfo);
 function statsHTML(){return `<div class="stats"><b></b><b>⚔️ Атака</b><b>🛡️ Защита</b><b>❤️ Здоровье</b>${UT.map(u=>{const x=stat(u);return `<span>${UI[u]} ${UN[u]}</span><span>${+x.a.toFixed(1)}</span><span>${+x.d.toFixed(1)}</span><span>${Math.round(x.h)}</span>`}).join('')}<small>💪 Сила всей армии дома: <b>${fmt(myPow(G.army))}</b></small><small>Каждый лвл бараков, стрельбища и конюшни: +3% к атаке, защите и грузу своего войска.<br>🗡️ живучий танк, дешёвый. 🏹 бьют больнее всех, но хилые. 🐎 крепкие во всём, но дорогие.<br>Сильны: 🏹 против 🐎, 🐎 против 🗡️, 🗡️ против 🏹 (урон ×1,6). Растят в «Наука → Войска».</small></div>`}
 function render(){$('res').innerHTML=RN.map(r=>`<span>${RI[r]} ${fmt(G.res[r])}</span>`).join('')+`<span>⚔️ ${G.m.length}/${maxM()}</span>`;
- const p=$('panel');p.style.display=tab==='map'?'none':'block';if(tab!=='map'&&BG){if(cv.clientWidth!==W||cv.clientHeight!==H)size();draw()}$('home').style.display=tab==='map'?'':'none';
+ const p=$('panel');p.style.display=tab==='map'?'none':'block';if(tab!=='map'&&BG){if(cv.clientWidth!==W||cv.clientHeight!==H)size();draw()}$('home').style.display=$('prem').style.display=tab==='map'?'':'none';
  if(tab!=='map'){const h={city:cityHTML,tech:techHTML,army:()=>statsHTML()+armyHTML(),march:marchHTML}[tab]();if(p._h!==h){p._h=h;p.innerHTML=h}}}
 function nav(){$('nav').innerHTML=[['map','🗺️ Карта'],['city','🏛️ Город'],['tech','🔭 Наука'],['army','⚔️ Армия'],['march','🚩 Марши']].map(([k,n])=>`<button data-a="tab" data-k="${k}" class="${tab===k?'on':''}"><i>${n.split(' ')[0]}</i>${n.split(' ')[1]}</button>`).join('')}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const{a,k}=el.dataset;tick();
@@ -393,6 +407,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  if(a==='imp')saveBox(true);
  if(a==='goto'){tab='map';nav();stop();center(botPos(+k));botSheet(+k)}
  if(a==='close')$('sheet').style.display='none';
+ if(a==='prem')premSheet();
+ if(a==='pbuy'&&!prem()&&G.res.gold>=PCOST){G.res.gold-=PCOST;G.prem=now()+PDAYS*864e5;premSheet()}
+ if(a==='ptype'&&prem()){flt().off[k]=!flt().off[k];premSheet()}
+ if(a==='pall'){G.flt={off:{},min:1,max:35};premSheet()}
  if(a==='send'&&G.m.length<maxM()){const army={};UT.forEach(u=>army[u]=Math.max(0,Math.min(Math.floor(G.army[u]),parseInt($('n_'+u).value)||0)));
   if(army.inf+army.arc+army.cav<1)log('Некого отправлять');else if(army.inf+army.arc+army.cav>marchCap())log(`Максимум в марше ${marchCap()}. Убавь бойцов`);else{UT.forEach(u=>G.army[u]-=army[u]);const tr=travel(sel);G.m.push({target:sel.t==='c'?0:sel.id,x:sel.x,y:sel.y,army,tr,st:'go',start:now(),t:now()+tr*1000});$('sheet').style.display='none'}}
  if(a==='reset'&&el.textContent!=='Точно всё стереть?'){el.textContent='Точно всё стереть?';return}
@@ -448,7 +466,7 @@ function draw(){g.clearRect(0,0,W,H);g.fillStyle='#10180f';g.fillRect(0,0,W,H);
  const t=now()/1000;
  g.strokeStyle='#d8f3ffaa';g.lineWidth=Math.max(1,Z*.035);g.lineCap='round';
  RIV.forEach((r,i)=>{for(let k=0;k<r.length-1;k++){const f=(t*.35+k*.37)%1,p=r[k],q=r[k+1],x=sx(p[0]+(q[0]-p[0])*f+(i?(k%3-1)*.4:0)),y=sy(p[1]+(q[1]-p[1])*f+(i?0:(k%3-1)*.4));if(x<0||x>W||y<0||y>H)continue;g.globalAlpha=Math.sin(f*Math.PI)*.8;g.beginPath();g.moveTo(x-Z*.16,y);g.quadraticCurveTo(x,y-Z*.08,x+Z*.16,y);g.stroke()}});g.globalAlpha=1;
- G.obj.forEach(o=>{const X=sx(o.x+.5),Y=sy(o.y+.5);if(X<-Z||X>W+Z||Y<-Z||Y>H+Z)return;
+ G.obj.forEach(o=>{const X=sx(o.x+.5),Y=sy(o.y+.5);if(X<-Z||X>W+Z||Y<-Z||Y>H+Z||!vis(o))return;
   if(o.t==='m'){const bob=Math.sin(now()/400+o.id)*Z*.04,c=MON[o.k].col;
    g.fillStyle='#0005';g.beginPath();g.ellipse(X,Y+Z*.3,Z*.42,Z*.15,0,0,7);g.fill();
    if(o.l>=20){const gl=g.createRadialGradient(X,Y,Z*.2,X,Y,Z*.75);gl.addColorStop(0,'#ff3b1faa');gl.addColorStop(1,'#ff3b1f00');circ(gl,X,Y,Z*.75)}
@@ -517,7 +535,7 @@ cv.addEventListener('touchend',e=>e.preventDefault(),{passive:false});
 cv.onpointerup=e=>{P.delete(e.pointerId);pd=0;if(P.size||moved<=10||e.timeStamp-mt>80)stop();if(moved>10||P.size)return;const x=(e.offsetX-W/2)/Z+cam.x,y=(e.offsetY-H/2)/Z+cam.y;
  if(Math.abs(x-CEN-.5)<1.3&&Math.abs(y-CEN-.5)<1.3)return openSheet({t:'c',x:CEN,y:CEN});
  const bi=BOTS.findIndex((b,i)=>Math.abs(b[1]+.5-x)<.9&&Math.abs(b[2]+.4-y)<.9);if(bi>=0)return botSheet(bi);
- const o=G.obj.find(o=>Math.abs(o.x+.5-x)<.6&&Math.abs(o.y+.5-y)<.6);if(o)openSheet(o);else $('sheet').style.display='none'};
+ const o=G.obj.find(o=>vis(o)&&Math.abs(o.x+.5-x)<.6&&Math.abs(o.y+.5-y)<.6);if(o)openSheet(o);else $('sheet').style.display='none'};
 cv.onpointercancel=e=>{P.delete(e.pointerId);pd=0;stop()};
 cv.onwheel=e=>{Z=Math.max(22,Math.min(80,Z*(e.deltaY>0?.9:1.1)))};
 $('home').onclick=()=>{stop();center(CITY)};
