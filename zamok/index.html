@@ -647,8 +647,8 @@ if(!G.gift1){G.gift1=1;RN.forEach(r=>G.res[r]=(G.res[r]||0)+1e9);[60,300,7200].f
 if(!G.gift2){G.gift2=1;RN.forEach(r=>G.res[r]=(G.res[r]||0)+1e10)}
 // третий разовый: по 100 млрд («ещё не хватает»)
 if(!G.gift3){G.gift3=1;RN.forEach(r=>G.res[r]=(G.res[r]||0)+1e11)}
-// разовый на устройство: добить ресурсы до 100к в обычной игре (не в читерской с миллиардами)
-try{if(!localStorage.getItem('zamok_gift4')&&RN.every(r=>G.res[r]<1e9)){RN.forEach(r=>G.res[r]=Math.max(G.res[r]||0,1e5));localStorage.setItem('zamok_gift4','1')}}catch(e){}
+// разовый на устройство: выставить ровно по 100к каждого ресурса
+try{if(!localStorage.getItem('zamok_set100')){RN.forEach(r=>G.res[r]=1e5);localStorage.setItem('zamok_set100','1');save()}}catch(e){}
 if(!G.hi){G.hi=1;G.obj.forEach(o=>{if(o.t==='m'&&o.l<22&&Math.random()<.25&&!G.m.some(m=>m.target===o.id))o.l=ri(22,35)})}if(!G.mid){G.mid=1;G.obj.forEach(o=>{if(o.t==='m'&&o.l<10&&Math.random()<.35&&!G.m.some(m=>m.target===o.id))o.l=ri(10,20)})}initBots();G.bots.forEach(upBot);center(CITY);nav();addEventListener('resize',size);size();tick();render();
 setInterval(()=>{tick();render();save()},1000);
 addEventListener('pagehide',save);
